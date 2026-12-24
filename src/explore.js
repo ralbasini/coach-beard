@@ -2,6 +2,7 @@ import { Chess } from 'chess.js';
 import { Board } from './board.js';
 import { faced, getRec } from './srs.js';
 import { fmtMoves, fenKey, visitedKeys, ideasFor } from './repertoire.js';
+import { moveStats } from './popular.js';
 import { h, moveList, linksBox, tipsBox, iconButton, createEvalBar, createLive, engineToggle } from './ui.js';
 import { fmtEval } from './engine.js';
 import { popularMove } from './popular.js';
@@ -26,29 +27,29 @@ export function mountExplore(root, app, params = {}) {
         </div>
       </div>
       <aside class="panel">
-        <label class="field">Opening
-          <select id="sel"></select>
-        </label>
         <label class="field">Play a variation
           <select id="var"><option value="">Choose a variation...</option></select>
         </label>
         <div class="movelist" id="movelist"></div>
         <div class="status" id="status"></div>
         <div id="moves" class="moves"></div>
-        <div class="engine"><span id="ev" class="muted"></span></div>
         <div class="theory" id="theory"></div>
         <div id="tips"></div>
         <div id="links"></div>
       </aside>
     </div>`;
   const $ = (id) => root.querySelector('#' + id);
-  const sel = $('sel');
-  for (const o of openings) sel.append(new Option(`${o.name} (${o.color === 'w' ? 'White' : 'Black'})`, o.id, false, o === opening));
+  // The opening is chosen from the Theory menu in the top bar; nothing repeats it on the page.
+  app.currentOpening = opening.id;
+  app.pickOpening = (id) => { if (id !== opening.id) pickOpening(id); };
   let orientation = opening.color;
   const board = new Board($('board'), { onMove });
   const bar = createEvalBar($('evalbar'));
   const live = createLive(app, bar, (r) => {
-    $('ev').textContent = !r ? '' : r.error ? 'Engine problem: ' + r.error : `${fmtEval(r)}${r.best ? `, best move ${r.best}` : ''}`;
+    // Gold border on the book move the engine likes best.
+    const strip = (m) => m.replace(/[+#]/g, '');
+    const best = r && !r.error && r.best ? strip(r.best) : null;
+    document.querySelectorAll('#moves .mv').forEach((b) => b.classList.toggle('best', !!best && strip(b.textContent) === best));
   });
   engineToggle($('eng'), () => live(chess.fen(), orientation));
 
@@ -116,8 +117,21 @@ export function mountExplore(root, app, params = {}) {
       const cap = h('div', 'cap', e.lines.size > 1 ? `${e.lines.size} lines` : [...e.lines][0]);
       if (f) cap.append(h('span', 'faced', `faced ${f}x`));
       opt.append(b, cap);
+      opt.dataset.san = e.san;
       mv.append(opt);
     }
+    // Lichess masters: list the options from most to least played.
+    const fenNow = chess.fen();
+    moveStats(fenNow).then((st) => {
+      if (chess.fen() !== fenNow || $('moves') !== mv) return;
+      const opts = [...mv.children];
+      opts.sort((a, b) => (st.get(b.dataset.san)?.n || 0) - (st.get(a.dataset.san)?.n || 0));
+      for (const o of opts) {
+        const m = st.get(o.dataset.san);
+        if (m && m.share) o.querySelector('.cap').append(h('span', 'faced', `${m.share}% of masters games`));
+        mv.append(o);
+      }
+    }).catch(() => {});
     if (lastE && lastE.comments.size) t.append(h('div', 'note mine', [...lastE.comments].join(' ')));
     // Show plans only once the position has narrowed down to a few lines (or the book ends here).
     const names = new Set();
@@ -224,12 +238,18 @@ export function mountExplore(root, app, params = {}) {
     step();
   }
 
-  sel.onchange = () => { cancelVariant(); opening = openings.find((o) => o.id === sel.value); fillVariants(); playIntro(); };
+  function pickOpening(id) {
+    cancelVariant();
+    opening = openings.find((o) => o.id === id);
+    app.currentOpening = opening.id;
+    fillVariants();
+    playIntro();
+  }
   $('var').onchange = () => { const i = $('var').value; if (i !== '') playVariant(opening.lines[+i]); };
   $('back').onclick = () => { cancelVariant(); path.pop(); render(); };
   $('reset').onclick = () => { cancelVariant(); path = []; render(); };
   $('flip').onclick = () => { orientation = orientation === 'w' ? 'b' : 'w'; render(); };
   fillVariants();
   if (params.path) render(); else playIntro();
-  return () => { cancelVariant(); clearTimeout(timer); };
+  return () => { cancelVariant(); clearTimeout(timer); app.pickOpening = null; };
 }

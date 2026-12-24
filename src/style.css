@@ -29,7 +29,7 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; }
 .field select, .field input { margin-top: 4px; }
 
 .layout { display: flex; gap: 20px; align-items: flex-start; }
-.boardcol { --bs: min(calc(100vw - 54px), calc(100svh - 230px), 620px); width: calc(var(--bs) + 30px); flex: none; }
+.boardcol { scroll-margin-top: 6px; --bs: min(calc(100vw - 54px), calc(100svh - 230px), 620px); width: calc(var(--bs) + 30px); flex: none; }
 .panel { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 12px; }
 .movelist { background: var(--panel); border-radius: 8px; padding: 6px 8px; max-height: 24vh; overflow: auto; font-variant-numeric: tabular-nums; }
 .mrow { display: grid; grid-template-columns: 2.4em 1fr 1fr; align-items: center; }
@@ -160,3 +160,20 @@ button.toggle.on { border-color: #3d8a4d; } button.toggle.on::before { backgroun
 .ideacard { background: #2a2a1f; border-left: 4px solid #b98a5e; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
 .ideacard .ideahead { color: #e2b98a; display: block; }
 .ideacard p { margin: 4px 0 0; } .ideaitem { margin-top: 8px; } .ideaitem strong { color: #e8ecf0; } .ideaitem p { margin: 2px 0 0; color: #c3ccd6; }
+
+
+/* On phones, leave enough page below the board that it can always be scrolled to the top of the screen. */
+@media (max-width: 760px) { main { min-height: calc(100svh + 150px); } }
+
+nav button[data-tab="explore"]::after { content: '\25BE'; margin-left: 6px; font-size: .8em; opacity: .7; }
+.openingname { margin: 0; font-size: 1.15rem; display: flex; align-items: center; gap: 10px; }
+.side { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 1px solid #8a96a3; flex: none; }
+.side.w { background: #f2f2f2; } .side.b { background: #141414; }
+.menu { position: fixed; z-index: 40; min-width: 250px; max-width: calc(100vw - 16px); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 12px 32px rgba(0, 0, 0, .5); }
+.menu button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: transparent; border-radius: 8px; padding: 10px 12px; min-height: 42px; }
+.menu button span { flex: 1; }
+.menu button small { color: var(--muted); }
+.menu button:hover { background: #2f3842; }
+.menu button.on { background: var(--dark); color: #fff; font-weight: 600; } .menu button.on small { color: #cfe3e4; }
+
+.opt .mv.best { border: 2px solid #d4a63a; box-shadow: 0 0 0 1px rgba(212, 166, 58, .35); }

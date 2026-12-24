@@ -2,10 +2,9 @@ import { Chess } from 'chess.js';
 import { Board } from './board.js';
 import { faced, getRec } from './srs.js';
 import { fmtMoves, fenKey, visitedKeys, ideasFor } from './repertoire.js';
-import { moveStats } from './popular.js';
 import { h, moveList, linksBox, tipsBox, iconButton, createEvalBar, createLive, engineToggle } from './ui.js';
 import { fmtEval } from './engine.js';
-import { popularMove } from './popular.js';
+import { popularMove, moveStats } from './popular.js';
 
 export function mountExplore(root, app, params = {}) {
   const { openings } = app.rep;
@@ -128,7 +127,7 @@ export function mountExplore(root, app, params = {}) {
       opts.sort((a, b) => (st.get(b.dataset.san)?.n || 0) - (st.get(a.dataset.san)?.n || 0));
       for (const o of opts) {
         const m = st.get(o.dataset.san);
-        if (m && m.share) o.querySelector('.cap').append(h('span', 'faced', `${m.share}% of masters games`));
+        if (m && m.share) o.querySelector('.cap').append(h('span', 'faced', `${m.share}% played`));
         mv.append(o);
       }
     }).catch(() => {});

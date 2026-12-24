@@ -1,0 +1,240 @@
+// Repertoire format
+//   # Opening name | w   (you play White)   or   | b   (you play Black)
+//   Line name: 1. e4 c6 {comment on the move before it} 2. d4 ...
+//   > one-line summary of the plan (belongs to the line above)
+// Positions are merged, so transpositions between lines just work.
+// Starter theory written from general opening knowledge and built around the lines
+// found in your chess.com games. Check it against a book or engine and edit freely.
+
+# Caro-Kann | b
+
+Advance, 3...c5: 1. e4 c6 {The Caro-Kann: you prepare ...d5 with a solid pawn on c6, and the light-squared bishop stays free.} 2. d4 d5 3. e5 {The Advance. White gains space, but the pawn chain e5-d4 is now a target.} c5 {Your favourite. Hit d4 at once, before White has c3 and Nf3 in place.} 4. c3 {White holds d4.} cxd4 5. cxd4 Nc6 {Pile up on d4. The plan is ...Bg4, ...e6 and ...Nge7.} 6. Nf3 Bg4 {Develop the bishop outside the pawn chain, which is the whole point of the Caro.} 7. Be2 e6
+> Pressure d4 with ...Nc6 and ...Bg4. Trade the bishop for the knight on f3 when it helps, then undermine the centre with ...f6 or ...Nge7-f5.
+
+Advance, 3...c5, 4.c3 Nc6: 1. e4 c6 2. d4 d5 3. e5 c5 4. c3 Nc6 {Keep the tension. Taking on d4 is optional.} 5. Nf3 Bg4 6. Be2 e6 {Solid. ...Nge7 and ...cxd4 come next, and the bishop pair is not something White can easily get.}
+> Same setup as the main line, but you hold back ...cxd4 until White commits.
+
+Advance, 3...c5, 4.Nf3: 1. e4 c6 2. d4 d5 3. e5 c5 4. Nf3 Bg4 {Develop first. The bishop must get out before ...e6.} 5. h3 Bxf3 {Take the knight. It removes a key defender of d4.} 6. Qxf3 e6 7. c3 {White needs c3 to hold d4.} Nc6 {Same target, d4.}
+> Take on f3 when White asks the bishop question, then hit d4 with ...Nc6 and ...cxd4.
+
+Advance, 3...c5, 4.Nf3 and c3: 1. e4 c6 2. d4 d5 3. e5 c5 4. Nf3 Bg4 5. c3 Nc6 6. Bb5 {Pins the knight so that ...cxd4 loses time.} e6 {Solid. ...Nge7 and ...a6 can follow.}
+> If White pins the knight, answer with ...e6 and ...Nge7.
+
+Advance transposition from 1.d4: 1. d4 c6 2. e4 d5 3. e5 c5 4. c3 cxd4 5. cxd4 Nc6 6. Nf3 Bg4
+> You play the Caro against 1.d4 too, so 2.e4 transposes into the Advance with 3...c5.
+
+Two Knights, 4.d4 Bg4: 1. e4 c6 2. Nf3 d5 3. exd5 cxd5 4. d4 Bg4 {Your main line. The bishop is developed before ...e6, and the pin on f3 targets d4.} 5. Be2 Bxf3 {Remove the knight that defends d4.} 6. Bxf3 e6 {Solid. Develop with ...Nc6 and ...Nf6.}
+> Symmetrical pawns and a comfortable position for Black. Develop with ...Nc6, ...Nf6, ...Be7.
+
+Two Knights, 5.h3: 1. e4 c6 2. Nf3 d5 3. exd5 cxd5 4. d4 Bg4 5. h3 Bxf3 {No need to retreat. Take the knight.} 6. Qxf3 e6 {Holds d5. Develop with ...Nc6 and ...Nf6.} 7. c3 Nf6
+> Take on f3 rather than retreat, then hold d5 with ...e6.
+
+Two Knights, 4.d4 Nc6: 1. e4 c6 2. Nf3 d5 3. exd5 cxd5 4. d4 Nc6 5. Nc3 Bg4 {Pins the knight on f3 and adds pressure to d4.} 6. Bb5 e6 {Solid. Do not take on f3 without a reason.}
+> Sound development. Keep ...e6 in hand and develop ...Nf6.
+
+Two Knights, 4.Bb5+: 1. e4 c6 2. Nf3 d5 3. exd5 cxd5 4. Bb5+ Bd7 {Offer the trade of light-squared bishops.} 5. Bxd7+ Nxd7 6. O-O e6 7. d4 Ngf6
+> Trade the bishops, keep a compact structure, and play ...Ngf6 and ...Be7.
+
+Two Knights, 3.e5 Bg4: 1. e4 c6 2. Nf3 d5 3. e5 Bg4 {You prefer the bishop on g4 rather than f5 here, avoiding a later Nh4 and g4 tricks.} 4. h3 Bxf3 5. Qxf3 e6 6. d4 c5 {Break the centre immediately.}
+> Trade the bad bishop for the knight, then attack the centre with ...c5.
+
+Two Knights, 3.e5 Bg4, 4.d4: 1. e4 c6 2. Nf3 d5 3. e5 Bg4 4. d4 e6 5. Be2 Bxf3 6. Bxf3 c5
+> Same plan: trade the bishop and strike with ...c5.
+
+Exchange, 4.Bd3: 1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nc6 5. c3 Nf6 6. Bf4 Bg4 {Develop the bishop before ...e6.}
+> Develop the bishop outside the chain, then ...e6 and ...Bd6 to trade off the bishop on f4.
+
+Exchange, 4.Nc3: 1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Nc3 Nf6 5. Bd3 Nc6 6. Nf3 Bg4 {Standard development. The bishop pins f3.} 7. h3 Bh5
+> Develop naturally with ...Nf6, ...Nc6, ...Bg4, ...e6.
+
+Exchange, 4.Nc3 Nc6: 1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Nc3 Nc6 5. Nf3 Bg4 6. Bb5 e6
+> Pressure on d4, keep ...e6 and ...Nge7 in reserve.
+
+Exchange, 4.Nf3: 1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Nf3 Bg4 5. c3 Nc6 6. Bb5 e6 {The pin on c6 is harmless once ...e6 is in.}
+> Same ideas as against the Two Knights.
+
+Exchange, 4.Bf4: 1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bf4 Nc6 5. Bb5 Bd7 6. Nf3 e6 {Solid.}
+> Fight for the c-file and develop calmly.
+
+Panov, 4.c4: 1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 e6 {Develops the bishop and keeps ...d5 supported.} 6. Nf3 Be7 7. cxd5 Nxd5 8. Bd3 Nc6 9. O-O O-O
+> The Panov. After cxd5 Nxd5 White often has an isolated d-pawn. Blockade it, trade pieces and play against it.
+
+Classical, 3.Nc3: 1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 {The classical idea: develop the bishop before ...e6.} 5. Ng3 Bg6 6. h4 h6 {Stop h5 trapping the bishop.} 7. Nf3 Nd7 8. h5 Bh7 9. Bd3 Bxd3 10. Qxd3 e6 11. Bf4 Ngf6 12. O-O-O Be7 13. Kb1 O-O
+> The bishop trade on d3 solves the bad-bishop problem. Then ...e6, ...Ngf6, ...Be7 and ...O-O, with ...c5 as a break.
+
+Bc4 setup: 1. e4 c6 2. Bc4 d5 3. exd5 cxd5 4. Bb3 Nc6 {Develop and hit d4.} 5. Nf3 Bg4 6. h3 Bxf3 7. Qxf3 e6 {Holds d5.}
+> Do not worry about the bishop on b3. Hold d5 with ...e6 and develop ...Nf6.
+
+Bc4 setup, 4.Bb5+: 1. e4 c6 2. Bc4 d5 3. exd5 cxd5 4. Bb5+ Bd7 5. Bxd7+ Nxd7 6. d4 e6 7. Nf3 Ngf6
+> Trade the bishops and build the same compact position.
+
+Two Knights with 2.Nc3: 1. e4 c6 2. Nc3 d5 3. Nf3 Bg4 {Pin the knight at once.} 4. h3 Bxf3 5. Qxf3 e6 6. d4 Nf6
+> Take on f3 and play ...e6 and ...Nf6.
+
+2.Nc3 and exchange: 1. e4 c6 2. Nc3 d5 3. exd5 cxd5 4. d4 Nf6 5. Bd3 Nc6 6. Nf3 Bg4
+> Transposes to the exchange line.
+
+Advance with f4: 1. e4 c6 2. f4 d5 3. e5 Bf5 {Against the f4 setups, the bishop belongs outside the chain.} 4. Nf3 e6 5. Be2 c5 6. O-O Nc6
+> Strike at the centre with ...c5 once the bishop is out.
+
+Slav, 4.Nf3: 1. d4 c6 2. c4 d5 3. Nc3 Nf6 4. Nf3 dxc4 {The Slav main line. Take the pawn while White still has to find a way to get it back.} 5. a4 Bf5 {The a4 move stops ...b5, so develop the bishop with ...Bf5.} 6. e3 e6 7. Bxc4 Bb4 {Pin the knight and prepare ...O-O.} 8. O-O Nbd7 9. Qe2 Bg6 10. e4 O-O
+> Take on c4, hold the pawn only if it is safe, and develop the bishop before ...e6.
+
+Exchange Slav: 1. d4 c6 2. c4 d5 3. cxd5 cxd5 4. Nc3 Nf6 5. Bf4 Nc6 6. e3 Bf5
+> Symmetrical, with a slight edge for White. Hold the pawn on d5 and develop with ...Bf5 and ...e6.
+
+London versus the Caro: 1. d4 c6 2. Bf4 d5 3. e3 Bf5 4. Nf3 e6 5. Nbd2 Nd7 6. Be2 Ngf6
+> Typical Caro development: ...Bf5, ...e6, ...Nd7, ...Ngf6, ...Be7 and ...c5.
+
+Versus 1.d4, 2.Nf3 with Bf4: 1. d4 c6 2. Nf3 d5 3. Bf4 Bf5 4. e3 e6 5. Be2 Nd7 6. O-O Ngf6
+> Solid and simple: ...Bf5, ...e6, ...Nd7, ...Ngf6, then ...Be7 and ...c5.
+
+Versus 1.d4, 2.Nf3 with e3: 1. d4 c6 2. Nf3 d5 3. e3 Bf5 4. c4 e6 5. Nc3 Nd7
+> Bishop out before ...e6, then ...Ngf6, ...Be7 and ...O-O.
+
+Versus 1.d4, Semi-Slav setup: 1. d4 c6 2. Nf3 d5 3. c4 e6 4. e3 Nf6 5. Nc3 Nbd7
+> Solid Semi-Slav setup. Keep ...dxc4 and ...e5 or ...c5 as breaks.
+
+# Grunfeld | b
+// Only a dozen Grunfeld games in your history, so treat this as a fresh start.
+
+Exchange, 7.Nf3: 1. d4 Nf6 2. c4 g6 3. Nc3 d5 {The Grunfeld: attack the centre right away rather than try to hold it.} 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 {The bishop hits c3 and the long diagonal. White has a big centre which Black will undermine.} 7. Nf3 c5 {Strike at the centre. This is the key counter-punch in every Grunfeld.} 8. Rb1 O-O 9. Be2 cxd4 10. cxd4 Qa5+ 11. Qd2 {Forced to block.} Qxd2+ 12. Bxd2 b6
+> Hit the centre with ...c5. The d4 pawn is the target; the queen check on a5 is the tool.
+
+Exchange, 7.Bc4: 1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Bc4 c5 8. Ne2 Nc6 9. Be3 O-O 10. O-O Bg4 11. f3 Na5 12. Bd3 cxd4 13. cxd4 Be6
+> Same plan with ...c5 and ...Nc6, then ...Na5 to hit the bishop on c4.
+
+Russian System: 1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Nf3 Bg7 5. Qb3 dxc4 6. Qxc4 O-O 7. e4 Na6 {The knight heads for c7 or b4, and it avoids blocking the c-pawn.} 8. Be2 c5 9. d5 e6 10. O-O exd5 11. exd5 Re8
+> Take the c4 pawn, castle, and break with ...c5 and ...e6.
+
+Bf4 System: 1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Bf4 Bg7 5. e3 O-O 6. Rc1 c5 7. dxc5 Be6
+> Hit the centre with ...c5 and win time against the c5 pawn.
+
+Bg5 System: 1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Bg5 Ne4 5. Bh4 Nxc3 6. bxc3 dxc4 7. e3 Be6
+> Trade the knight on c3 and take the c4 pawn.
+
+Quiet 4.Nf3: 1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Nf3 Bg7 5. e3 O-O 6. cxd5 Nxd5 7. Bc4 Nxc3 8. bxc3 c5 9. O-O Nc6
+> Same plan again: ...c5 and ...Nc6 against the d4 pawn.
+
+3.f3: 1. d4 Nf6 2. c4 g6 3. f3 d5 4. cxd5 Nxd5 5. e4 Nb6 6. Nc3 Bg7 7. Be3 O-O 8. Qd2 Nc6
+> Hit the centre with ...c5 or ...e5 at the right moment.
+
+Fianchetto: 1. d4 Nf6 2. c4 g6 3. g3 Bg7 4. Bg2 d5 5. cxd5 Nxd5 6. e4 Nb6 7. Ne2 O-O 8. O-O Nc6
+> Same ideas. The knight on b6 keeps an eye on the centre.
+
+Via 2.Nf3: 1. d4 Nf6 2. Nf3 g6 3. c4 Bg7 4. Nc3 d5 5. cxd5 Nxd5 6. e4 Nxc3 7. bxc3 c5
+
+# Scotch | w
+
+Scotch, 4...Nxd4: 1. e4 e5 2. Nf3 Nc6 3. d4 {The Scotch: open the centre at once, rather than build slowly as in the Italian or Ruy Lopez.} exd4 4. Nxd4 Nxd4 5. Qxd4 {Centralised queen. Black cannot chase it easily and cannot castle quickly.} d6 6. Nc3 Nf6 7. Bd2 {Your usual.} Be7 8. O-O-O O-O
+> Queen on d4, open lines, and quick development. White has a small lead in development.
+
+Scotch, 4...Nxd4 with Bg5: 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nxd4 5. Qxd4 d6 6. Nc3 Nf6 7. Bg5 Be7 8. O-O-O O-O
+> The sharper alternative. Pin the knight and castle long.
+
+Scotch, 4...Nf6: 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nf6 5. Nxc6 {Doubles the pawns before Black can take on e4.} bxc6 6. e5 {Gains time.} Qe7 7. Qe2 Nd5 8. c4 Ba6 9. b3
+> Break up Black's pawns, hit the knight with c4, then fight for the e5 pawn.
+
+Scotch, 4...Bc5: 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Be3 {The main idea: develop with tempo and hold the d4 knight.} Qf6 6. c3 Nge7 7. Bc4 Ne5 8. Be2
+> Support the centre with c3, develop with Be3, and retreat the bishop to e2 when the knight lands on e5.
+
+Scotch, 4...Bc5 5.Be3 Nxd4: 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Be3 Nxd4 6. Bxd4 Bxd4 7. Qxd4 d6 8. Nc3 Nf6 9. Bd3 O-O 10. O-O
+> Trade the pieces, keep the lead in development.
+
+Scotch, 4...Bc5 5.Be3 d6: 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Be3 d6 6. Nxc6 bxc6 7. Bxc5 dxc5 8. Qxd8+ Kxd8 9. Nc3
+> Black's pawns are weak and the king is on d8.
+
+Scotch, 4...Qh4: 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Qh4 {Hits e4 and tries to cause trouble. The queen is exposed.} 5. Nb5 Bb4+ 6. c3 Qxe4+ 7. Qe2 Qxe2+ 8. Bxe2 Ba5
+> Trade queens if Black grabs e4, then use the extra development.
+
+Scotch Gambit, 4...Nf6: 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 {The Scotch Gambit, which you play often. Develop with tempo and give back the d4 pawn if needed.} Nf6 5. e5 d5 6. Bb5 Ne4 7. Nxd4 Bd7 8. Bxc6 bxc6 9. O-O Be7 10. f3 Ng5
+> Trade the bishop for the knight to damage Black's pawns, then play f3 and f4 against the knight on g5.
+
+Scotch Gambit, 4...Bc5: 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 Bc5 5. O-O d6 6. c3 Nf6 7. cxd4 Bb6 8. Nc3 O-O 9. h3
+> Open the c-file, build a big centre, and use the lead in development.
+
+Scotch, 3...d6: 1. e4 e5 2. Nf3 Nc6 3. d4 d6 4. dxe5 Nxe5 5. Nxe5 dxe5 6. Qxd8+ Kxd8 7. Nc3
+> Open the centre and trade queens. Black loses the right to castle.
+
+Four Knights Scotch: 1. e4 e5 2. Nf3 Nf6 3. Nc3 Nc6 4. d4 exd4 5. Nxd4 Bb4 6. Nxc6 bxc6 7. Bd3 d5 8. exd5 cxd5 9. O-O O-O 10. Bg5 c6 11. Qf3
+> Open centre with the bishop pair against pawn structure.
+
+Petrov: 1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 {Black must push the knight back first.} 4. Nf3 Nxe4 5. d4 d5 6. Bd3 Nc6 7. O-O Be7 8. c4 Nb4 9. Be2 O-O 10. Nc3 Bf5
+> Take on e5 only after ...d6 has kicked the knight, retreat to f3, take on e4 only after that, then play d4 and aim for a solid, symmetrical structure.
+
+Philidor: 1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. Be2 O-O 7. O-O Re8
+> Open the centre. Black is passive.
+
+Philidor, Hanham: 1. e4 e5 2. Nf3 d6 3. d4 Nf6 4. Nc3 Nbd7 5. Bc4 Be7 6. O-O O-O 7. Qe2 c6 8. a4
+> Control the centre with a4 and Qe2, then open lines.
+
+# Alapin | w
+
+Alapin, 2...Nc6: 1. e4 c5 2. c3 {The Alapin. Build a big centre with d4 and avoid the open Sicilian theory.} Nc6 3. d4 cxd4 4. cxd4 d5 5. e5 Bf5 6. Nc3 e6 7. Nge2 Nge7
+> Take on d4 and build a solid centre.
+
+Alapin, 2...d6: 1. e4 c5 2. c3 d6 3. d4 cxd4 4. cxd4 Nf6 5. Nc3 e6 6. Nf3 Be7
+> Natural development, and the centre is yours.
+
+Alapin, 2...g6: 1. e4 c5 2. c3 g6 3. d4 Bg7 4. Nf3 cxd4 5. cxd4 d6 6. Nc3 Nf6 7. Be2 O-O 8. O-O Nc6
+> Develop and keep the centre.
+
+Alapin, 2...g6 3.Nf3: 1. e4 c5 2. c3 g6 3. Nf3 Bg7 4. d4 cxd4 5. cxd4 d6 6. Nc3 Nf6 7. Be2 O-O 8. O-O Nc6
+> Same position by transposition.
+
+Alapin, 2...e6: 1. e4 c5 2. c3 e6 3. d4 d5 4. exd5 exd5 5. Nf3 Nc6 6. Bd3 Nf6 7. O-O Be7
+> Isolated pawns on both sides. Develop calmly.
+
+Alapin, 2...e6, 4.e5: 1. e4 c5 2. c3 e6 3. d4 d5 4. e5 Nc6 5. Nf3 Qb6 6. Be2 cxd4 7. cxd4 Nge7 8. Nc3 Nf5 9. Na4 Qa5+ 10. Bd2
+> French-like structure with the extra c3 move. Hit the queen with Na4.
+
+Alapin, 2...Nf6: 1. e4 c5 2. c3 Nf6 3. e5 Nd5 4. d4 cxd4 5. Nf3 Nc6 6. cxd4 d6 7. Bc4 Nb6 8. Bb5 dxe5 9. Nxe5 Bd7 10. Nxd7 Qxd7 11. Nc3
+> Chase the knight, take the centre, trade pieces.
+
+Alapin, 2...d5: 1. e4 c5 2. c3 d5 3. exd5 Qxd5 4. d4 Nf6 5. Nf3 Bg4 6. Be2 e6 7. O-O Nc6 8. Be3 cxd4 9. cxd4 Bb4 10. Nc3
+> Develop with tempo against the queen.
+
+# Scandinavian | w
+// Not in your stated repertoire, but you meet it often (54 games).
+
+Scandinavian, 3...Qa5: 1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 c6 6. Bc4 Bf5 7. Bd2 e6
+> Develop quickly and aim at the queen. The queen on a5 has few good squares.
+
+# White vs other defences | w
+// Gaps found in your games: 1.e4 c6 (87 games), 1.e4 e6 (43), 1...g6, 1...d6, 1...b6. These lines are new.
+
+Versus Caro-Kann, Advance: 1. e4 c6 2. d4 d5 3. e5 Bf5 {Mainline Advance. Black gets the bishop out before ...e6.} 4. Nf3 e6 5. Be2 c5 6. Be3 cxd4 7. Nxd4 Ne7
+> Keep the pawn chain, play Nf3, Be2, Be3, and be ready for c4 or Nd2-f1-e3 plans.
+
+Versus Caro-Kann, Exchange: 1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nc6 5. c3 Nf6 6. Bf4 Bg4
+> Solid, simple. The plan is Nf3, O-O, Nbd2, Qb3 hitting b7 and d5.
+
+Versus Caro-Kann, Panov: 1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 e6 6. Nf3 Be7 7. cxd5 Nxd5 8. Bd3
+> Isolated d-pawn for White. Play for piece activity and attack on the kingside.
+
+Versus Caro-Kann, Classical: 1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. h4 h6 7. Nf3 Nd7 8. h5 Bh7 9. Bd3 Bxd3 10. Qxd3
+> Gain space on the kingside with h4-h5 and trade the bad bishop for Black's good one.
+
+Versus French, Classical: 1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. Bg5 Be7 5. e5 Nfd7 6. Bxe7 Qxe7 7. f4 O-O 8. Nf3 c5 9. Qd2 Nc6 10. O-O-O
+> Space and a kingside attack. Black counters on c5 and f6.
+
+Versus French, Winawer: 1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. e5 c5 5. a3 Bxc3+ 6. bxc3 Ne7 7. Qg4
+> Take the bishop pair and pressure g7. Pawn structure is double-edged.
+
+Versus French, Rubinstein: 1. e4 e6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 5. Nf3 Ngf6 6. Nxf6+ Nxf6 7. Bd3
+> Easy development with a modest but safe edge.
+
+Versus Pirc: 1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Be3 Bg7 5. Qd2 O-O 6. f3
+> The 150 attack: Be3, Qd2, f3, O-O-O, then h4 and g4. Black counterattacks with ...c5 or ...b5.
+
+Versus Modern: 1. e4 g6 2. d4 Bg7 3. Nc3 d6 4. Be3 Nf6 5. Qd2 O-O 6. f3
+> Same 150 attack setup as against the Pirc.
+
+Versus 1...b6: 1. e4 b6 2. d4 Bb7 3. Bd3 Nf6 4. Qe2 e6 5. Nf3 c5 6. c3 Be7 7. O-O O-O
+> Develop quickly and keep a space advantage in the centre.
+
+Versus Scandinavian, 2...Nf6: 1. e4 d5 2. exd5 Nf6 3. d4 Nxd5 4. Nf3 g6 5. Be2 Bg7 6. O-O O-O 7. c4 Nb6 8. Nc3 Nc6
+> Big centre, easy development, and a space advantage.
+
+Versus Scandinavian, 3...Qd8: 1. e4 d5 2. exd5 Qxd5 3. Nc3 Qd8 4. d4 Nf6 5. Nf3 g6 6. Bc4 Bg7 7. Bf4 O-O 8. Qd2
+> Lead in development and a strong centre.

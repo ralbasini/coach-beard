@@ -177,3 +177,5 @@ nav button[data-tab="explore"]::after { content: '\25BE'; margin-left: 6px; font
 .menu button.on { background: var(--dark); color: #fff; font-weight: 600; } .menu button.on small { color: #cfe3e4; }
 
 .opt .mv.best { border: 2px solid #d4a63a; box-shadow: 0 0 0 1px rgba(212, 166, 58, .35); }
+header h1 { display: flex; align-items: center; gap: 10px; }
+.logo { height: 30px; width: auto; display: block; }

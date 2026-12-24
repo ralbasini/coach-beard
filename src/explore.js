@@ -28,10 +28,10 @@ export function mountExplore(root, app, params = {}) {
         <label class="field">Opening
           <select id="sel"></select>
         </label>
+        <div class="movelist" id="movelist"></div>
         <div class="status" id="status"></div>
         <div id="moves" class="moves"></div>
         <div class="engine"><span id="ev" class="muted"></span></div>
-        <div class="movelist" id="movelist"></div>
         <div class="theory" id="theory"></div>
         <div id="links"></div>
       </aside>
@@ -74,7 +74,7 @@ export function mountExplore(root, app, params = {}) {
     $('status').className = 'status' + (!node ? ' warn' : '');
     $('status').textContent = msg || (!node
       ? `Out of book. Last book position: ${fmtMoves(path.slice(0, leftAt)) || 'the start'}. Keep playing freely, or press Back.`
-      : node.moves.size ? (node.turn === opening.color ? 'Your options:' : 'Opponent options:') : 'End of the book here.');
+      : node.moves.size ? (node.turn === opening.color ? 'Your options:' : '') : 'End of the book here.');
     $('links').replaceChildren(linksBox(opening));
     const mv = $('moves');
     mv.replaceChildren();
@@ -82,13 +82,17 @@ export function mountExplore(root, app, params = {}) {
     t.replaceChildren();
     if (!node) return;
     for (const e of [...node.moves.values()].sort((a, b) => faced(opening.id, node.key, b.san) - faced(opening.id, node.key, a.san))) {
-      const b = h('button', 'mv');
+      // Same-size button with only the move; the variant name sits underneath, outside the button.
+      const opt = h('div', 'opt');
+      const b = h('button', 'mv', e.san);
       const f = faced(opening.id, node.key, e.san);
-      b.append(h('b', '', e.san));
-      const small = h('small', '', (e.lines.size > 1 ? `${e.lines.size} lines` : [...e.lines][0]) + (f ? `  \u00b7 faced ${f}x` : ''));
-      b.append(small);
       b.onclick = () => { path.push(e.san); render(); };
-      mv.append(b);
+      // Hover or keyboard focus shows the piece moving, without playing it.
+      for (const [ev, fn] of [['mouseenter', () => board.preview(e.from, e.to)], ['focus', () => board.preview(e.from, e.to)], ['mouseleave', () => board.clearPreview()], ['blur', () => board.clearPreview()]]) b.addEventListener(ev, fn);
+      const cap = h('div', 'cap', e.lines.size > 1 ? `${e.lines.size} lines` : [...e.lines][0]);
+      if (f) cap.append(h('span', 'faced', `faced ${f}x`));
+      opt.append(b, cap);
+      mv.append(opt);
     }
     if (lastE && lastE.comments.size) t.append(h('div', 'note mine', [...lastE.comments].join(' ')));
     // Show plans only once the position has narrowed down to a few lines (or the book ends here).
@@ -118,10 +122,40 @@ export function mountExplore(root, app, params = {}) {
     render();
   }
 
-  sel.onchange = () => { opening = openings.find((o) => o.id === sel.value); path = []; orientation = opening.color; render(); };
+  /** The first moves that need no decision: your forced reply, or the usual first move of the opponent. */
+  function introPath(o) {
+    const out = [];
+    let n = o.root;
+    for (let ply = 0; ply < 2 && n.moves.size; ply++) {
+      const entries = [...n.moves.values()];
+      let e;
+      if (entries.length === 1) e = entries[0];
+      else if (ply === 0 && n.turn !== o.color) e = entries[0];
+      else break;
+      out.push(e.san);
+      n = o.nodes.get(e.next);
+    }
+    return out;
+  }
+  let timer;
+  function playIntro() {
+    clearTimeout(timer);
+    const seq = introPath(opening);
+    path = [];
+    orientation = opening.color;
+    render();
+    let i = 0;
+    const step = () => {
+      if (i >= seq.length) return;
+      timer = setTimeout(() => { path.push(seq[i++]); render(); step(); }, 500);
+    };
+    step();
+  }
+
+  sel.onchange = () => { opening = openings.find((o) => o.id === sel.value); playIntro(); };
   $('back').onclick = () => { path.pop(); render(); };
   $('reset').onclick = () => { path = []; render(); };
   $('flip').onclick = () => { orientation = orientation === 'w' ? 'b' : 'w'; render(); };
-  render();
-  return () => {};
+  if (params.path) render(); else playIntro();
+  return () => clearTimeout(timer);
 }

@@ -3,6 +3,7 @@ import { Board } from './board.js';
 import { grade, progress, isDue, faced, isFocus, focusCount } from './srs.js';
 import { store } from './store.js';
 import { fenKey } from './repertoire.js';
+import { fmtEval, verdict } from './engine.js';
 import { h, pct, moveList, linksBox, iconButton, createEvalBar, createLive, engineToggle } from './ui.js';
 
 export function mountDrill(root, app) {
@@ -94,7 +95,12 @@ export function mountDrill(root, app) {
     live(chess.fen(), opening.color);
     renderStats();
     if (!node.moves.size) return finish();
-    if (node.turn === opening.color) {
+    if (node.turn === opening.color && node.moves.size === 1 && chess.history().length < 2) {
+      // Only one book move on the very first move: nothing to decide, so play it for you.
+      status(`${opening.name}: forced opening move`, '');
+      const id = run;
+      setTimeout(() => id === run && play([...node.moves.values()][0]), 500);
+    } else if (node.turn === opening.color) {
       board.interactive = true;
       st.failedHere = false;
       st.hintLevel = 0;
@@ -115,6 +121,7 @@ export function mountDrill(root, app) {
   }
 
   function play(e) {
+    if (st.why) { st.why.remove(); st.why = null; }
     const mv = st.chess.move(e.san);
     st.last = { from: mv.from, to: mv.to };
     st.trail.push({ e, ply: st.chess.history().length });
@@ -156,7 +163,55 @@ export function mountDrill(root, app) {
     st.wrongHere++;
     board.flash('shake');
     status('Not in your book. Try again.', 'bad');
+    explain(from, to);
     if (st.wrongHere >= 2 && st.hintLevel === 0) hint();
+  }
+
+  const PIECE = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+
+  /** Ask Stockfish why a move outside the book is (or is not) bad. Never names the book move. */
+  async function explain(from, to) {
+    const { chess, opening, node } = st;
+    const m = chess.moves({ verbose: true }).find((x) => x.from === from && x.to === to);
+    if (!m) return;
+    const id = run, key = node.key;
+    const stale = () => id !== run || !st || st.node.key !== key || st.done;
+    if (st.why) st.why.remove();
+    const card = h('div', 'note bad', `${m.san}: checking with Stockfish...`);
+    st.why = card;
+    $('theory').append(card);
+    $('theory').scrollTop = $('theory').scrollHeight;
+    try {
+      const eng = app.getEngine();
+      const pov = opening.color === 'w' ? 1 : -1;
+      const after = new Chess(chess.fen());
+      after.move(m.san);
+      const w = await eng.evaluate(after.fen(), 14);
+      let ref = -Infinity;
+      for (const san of node.moves.keys()) {
+        const c = new Chess(chess.fen());
+        c.move(san);
+        ref = Math.max(ref, pov * (await eng.evaluate(c.fen(), 14)).cp);
+      }
+      if (stale()) return;
+      const loss = Math.max(0, ref - pov * w.cp);
+      const kind = verdict(loss);
+      let reply = '';
+      if (w.best) {
+        const r = new Chess(after.fen()).move(w.best);
+        reply = ` Best reply: ${w.best}${r.captured ? `, winning your ${PIECE[r.captured]}` : ''}${w.best.endsWith('#') ? ', which is mate' : ''}.`;
+        if (!r.captured && loss > 100) reply = ` Best reply: ${w.best}.`;
+      }
+      const pw = (loss / 100).toFixed(1);
+      card.textContent =
+        kind === 'fine'
+          ? `${m.san} is not in your book, but Stockfish thinks it is fine (${fmtEval(w)}). It is just not the line you are drilling.`
+          : kind === 'inaccuracy'
+            ? `${m.san} is a small inaccuracy, about ${pw} pawns worse than your book.${reply}`
+            : `${m.san} is a ${kind}: it costs about ${pw} pawns compared with your book.${reply}`;
+    } catch {
+      if (!stale()) card.textContent = `${m.san} is not in your book.`;
+    }
   }
 
   function miss() {

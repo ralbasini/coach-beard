@@ -103,7 +103,58 @@ export class Board {
     this.el.classList.add(cls);
   }
 
+  /** Slide a ghost of the piece from `from` to `to` once, without playing the move. */
+  preview(from, to) {
+    this.clearPreview();
+    const piece = this.chess.get(from);
+    if (!piece) return;
+    const moves = [{ from, to, piece }];
+    if (piece.type === 'k' && Math.abs(FILES.indexOf(from[0]) - FILES.indexOf(to[0])) === 2) {
+      const rank = from[1];
+      const short = to[0] === 'g';
+      moves.push({ from: (short ? 'h' : 'a') + rank, to: (short ? 'f' : 'd') + rank, piece: { type: 'r', color: piece.color } });
+    }
+    const flip = this.orientation === 'b';
+    const pos = (d, sq) => {
+      const f = FILES.indexOf(sq[0]);
+      const r = +sq[1] - 1;
+      d.style.left = (flip ? 7 - f : f) * 12.5 + '%';
+      d.style.top = (flip ? r : 7 - r) * 12.5 + '%';
+    };
+    const items = moves.map((m) => {
+      const d = document.createElement('div');
+      d.className = 'pv';
+      const s = document.createElement('span');
+      s.className = `piece ${m.piece.color}`;
+      s.textContent = GLYPH[m.piece.type];
+      d.append(s);
+      this.el.append(d);
+      this.el.querySelector(`[data-sq="${m.from}"] .piece`)?.classList.add('lifted');
+      return { d, m };
+    });
+    this.el.querySelector(`[data-sq="${to}"]`)?.classList.add('prev');
+    const cycle = () => {
+      for (const { d, m } of items) {
+        d.style.transition = 'none';
+        pos(d, m.from);
+        void d.offsetWidth;
+        d.style.transition = 'left .28s ease-out, top .28s ease-out';
+        pos(d, m.to);
+      }
+    };
+    cycle(); // plays once; the ghost then rests on the target square until the mouse leaves
+  }
+
+  clearPreview() {
+    clearInterval(this.pvTimer);
+    this.pvTimer = null;
+    this.el.querySelectorAll('.pv').forEach((n) => n.remove());
+    this.el.querySelectorAll('.lifted').forEach((n) => n.classList.remove('lifted'));
+    this.el.querySelectorAll('.prev').forEach((n) => n.classList.remove('prev'));
+  }
+
   render() {
+    this.clearPreview();
     const flip = this.orientation === 'b';
     const targets = this.targets();
     const frag = document.createDocumentFragment();

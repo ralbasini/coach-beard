@@ -2,7 +2,7 @@ import { Chess } from 'chess.js';
 import { Board } from './board.js';
 import { grade, progress, isDue, faced, isFocus, focusCount } from './srs.js';
 import { store } from './store.js';
-import { fenKey } from './repertoire.js';
+import { fenKey, visitedKeys, ideasFor } from './repertoire.js';
 import { fmtEval, verdict } from './engine.js';
 import { h, pct, moveList, linksBox, tipsBox, iconButton, createEvalBar, createLive, engineToggle } from './ui.js';
 
@@ -81,9 +81,11 @@ export function mountDrill(root, app) {
     const opening = weighted(ops, (o) => 1 + progress(o).due + 6 * focusCount(o.id));
     st = {
       opening, chess: new Chess(), node: opening.root, trail: [], memo: new Map(),
-      mistakes: 0, notes: [], summary: null, failedHere: false, hintLevel: 0, done: false, last: null,
+      mistakes: 0, notes: [], ideaShown: new Set(), placeholder: null, summary: null, failedHere: false, hintLevel: 0, done: false, last: null,
     };
-    $('theory').replaceChildren(h('p', 'muted', 'Notes about each move will show up here as you play.'));
+    st.placeholder = h('p', 'muted', 'Notes about each move will show up here as you play.');
+    $('theory').replaceChildren(st.placeholder);
+    showIdeas();
     $('links').replaceChildren(tipsBox(opening), linksBox(opening));
     advance();
   }
@@ -127,6 +129,7 @@ export function mountDrill(root, app) {
     st.trail.push({ e, ply: st.chess.history().length });
     st.node = st.opening.nodes.get(e.next);
     addNote(e);
+    showIdeas();
     advance();
   }
 
@@ -134,7 +137,7 @@ export function mountDrill(root, app) {
     const ply = st.chess.history().length;
     const label = ply % 2 ? `${(ply + 1) / 2}.${e.san}` : `${ply / 2}...${e.san}`;
     const t = $('theory');
-    if (st.trail.length === 1) t.replaceChildren();
+    if (st.placeholder) { st.placeholder.remove(); st.placeholder = null; }
     const mine = (ply % 2 === 1) === (st.opening.color === 'w');
     const item = h('div', 'note' + (mine ? ' mine' : ''));
     st.notes.push(item);
@@ -142,6 +145,19 @@ export function mountDrill(root, app) {
     if (e.comments.size) item.append(' ' + [...e.comments].join(' '));
     t.append(item);
     t.scrollTop = t.scrollHeight;
+  }
+
+  /** Show the idea of the opening, then of each variation, once, when you reach it. */
+  function showIdeas() {
+    for (const idea of ideasFor(st.opening, visitedKeys(st.chess.history()))) {
+      if (st.ideaShown.has(idea.title)) continue;
+      st.ideaShown.add(idea.title);
+      if (st.placeholder) { st.placeholder.remove(); st.placeholder = null; }
+      const c = h('div', 'ideacard');
+      c.append(h('b', 'ideahead', 'The idea: ' + idea.title), h('p', '', idea.text));
+      $('theory').append(c);
+      $('theory').scrollTop = $('theory').scrollHeight;
+    }
   }
 
   function status(text, cls) {
@@ -270,7 +286,12 @@ export function mountDrill(root, app) {
       if (n) n.remove();
     } while (st.trail.length && chess.turn() !== opening.color);
     if (st.summary) { st.summary.remove(); st.summary = null; }
-    if (!st.trail.length) $('theory').replaceChildren(h('p', 'muted', 'Notes about each move will show up here as you play.'));
+    if (!st.trail.length) {
+      st.ideaShown.clear();
+      st.placeholder = h('p', 'muted', 'Notes about each move will show up here as you play.');
+      $('theory').replaceChildren(st.placeholder);
+      showIdeas();
+    }
     const hist = chess.history({ verbose: true });
     const lm = hist[hist.length - 1];
     st.last = lm ? { from: lm.from, to: lm.to } : null;

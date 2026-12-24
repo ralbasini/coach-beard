@@ -37,7 +37,7 @@ export function parseText(text) {
         cur = null;
         return;
       }
-      cur = { id: slug(name), name, color: col, lines: [], links: [], tips: [], posTips: new Map() };
+      cur = { id: slug(name), name, color: col, lines: [], links: [], tips: [], posTips: new Map(), ideas: new Map() };
       openings.push(cur);
       lastLine = null;
       return;
@@ -47,6 +47,18 @@ export function parseText(text) {
       if (!cur) errors.push(`Line ${i + 1}: a "@ Title | url" link must come after an opening header`);
       else if (!/^https?:\/\//.test(url || '')) errors.push(`Line ${i + 1}: link needs a URL, as in "@ Title | https://..."`);
       else cur.links.push({ title, url });
+      return;
+    }
+    if (line.startsWith('~')) {
+      if (!cur) { errors.push(`Line ${i + 1}: an idea must come after an opening header`); return; }
+      const parts = line.slice(1).split('|').map((x) => x.trim());
+      if (parts.length !== 3 || !parts[0] || !parts[2]) { errors.push(`Line ${i + 1}: ideas look like "~ Title | moves (empty for the whole opening) | text"`); return; }
+      const c = new Chess();
+      for (const { san } of tokenize(parts[1])) {
+        try { c.move(san); } catch { errors.push(`Line ${i + 1}: illegal move "${san}" in an idea`); return; }
+      }
+      const k = fenKey(c.fen());
+      cur.ideas.set(k, [...(cur.ideas.get(k) || []), { title: parts[0], text: parts[2] }]);
       return;
     }
     if (line.startsWith('!')) {
@@ -131,6 +143,24 @@ export function loadRepertoire(customText) {
     if (!r.errors.length) return { ...r, custom: true };
   }
   return { ...parseText(DEFAULT_TEXT), custom: false };
+}
+
+/** Position keys visited by a list of moves, starting with the start position. */
+export function visitedKeys(sans) {
+  const c = new Chess();
+  const out = [fenKey(c.fen())];
+  for (const s of sans) {
+    try { c.move(s); } catch { break; }
+    out.push(fenKey(c.fen()));
+  }
+  return out;
+}
+
+/** The ideas that apply along a path, from the whole opening down to the most specific variation. */
+export function ideasFor(opening, keys) {
+  const out = [];
+  for (const k of keys) for (const idea of opening.ideas.get(k) || []) out.push(idea);
+  return out;
 }
 
 /** [ 'e4','c6','d4' ] -> "1.e4 c6 2.d4" */

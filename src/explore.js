@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js';
 import { Board } from './board.js';
 import { faced, getRec } from './srs.js';
-import { fmtMoves, fenKey } from './repertoire.js';
+import { fmtMoves, fenKey, visitedKeys, ideasFor } from './repertoire.js';
 import { h, moveList, linksBox, tipsBox, iconButton, createEvalBar, createLive, engineToggle } from './ui.js';
 import { fmtEval } from './engine.js';
 import { popularMove } from './popular.js';
@@ -86,6 +86,18 @@ export function mountExplore(root, app, params = {}) {
     mv.replaceChildren();
     const t = $('theory');
     t.replaceChildren();
+    // The main idea: the whole opening first, then the variation you are in, then the most specific line.
+    const ideas = ideasFor(opening, visitedKeys(path));
+    if (ideas.length) {
+      const box = h('div', 'ideacard');
+      box.append(h('b', 'ideahead', 'The main idea'));
+      for (const idea of ideas.slice(-3)) {
+        const row = h('div', 'ideaitem');
+        row.append(h('strong', '', idea.title), h('p', '', idea.text));
+        box.append(row);
+      }
+      t.append(box);
+    }
     // Rule of thumb tied to exactly this position (also works for moves outside the book).
     for (const text of opening.posTips.get(fenKey(chess.fen())) || []) {
       const c = h('div', 'tipcard');

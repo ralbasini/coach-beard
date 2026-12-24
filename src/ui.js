@@ -1,21 +1,26 @@
+import { store } from './store.js';
 export function h(tag, cls, text) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
   if (text !== undefined) e.textContent = text;
   return e;
 }
-/** "Videos" list for an opening. Opens in a new tab. */
+/** Collapsible "Theory" section with the videos and reading for an opening. Remembers open/closed. */
 export function linksBox(opening) {
   const box = h('div', 'links');
   if (!opening.links || !opening.links.length) return box;
-  box.append(h('div', 'muted', 'Videos and reading'));
+  const d = h('details', 'theorybox');
+  d.open = store.get('theoryOpen', false);
+  d.addEventListener('toggle', () => store.set('theoryOpen', d.open));
+  d.append(h('summary', '', `Theory: videos and reading (${opening.links.length})`));
   for (const l of opening.links) {
     const a = h('a', '', l.title);
     a.href = l.url;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    box.append(a);
+    d.append(a);
   }
+  box.append(d);
   return box;
 }
 
@@ -49,4 +54,67 @@ export function moveList(el, sans, { current = sans.length - 1, onPick, offFrom 
     el.append(row);
   }
   el.scrollTop = el.scrollHeight;
+}
+
+export const engineOn = () => store.get('engineOn', true);
+
+/** White's share of the bar, 0..100, from a centipawn score (White's point of view). */
+export const whiteShare = (cp) => 50 + 50 * (2 / (1 + Math.exp(-cp / 400)) - 1);
+
+/** Vertical evaluation bar like chess.com. White fills from White's side of the board. */
+export function createEvalBar(el) {
+  el.className = 'evalbar';
+  el.innerHTML = '<div class="ebw"></div><div class="ebl"></div>';
+  const w = el.querySelector('.ebw');
+  const l = el.querySelector('.ebl');
+  let last = null;
+  const api = {
+    el,
+    set(r, orientation = 'w') {
+      if (r) last = r;
+      el.classList.toggle('busy', !r);
+      if (!last) { w.style.height = '50%'; l.textContent = ''; return; }
+      const pct = last.mate ? (last.mate > 0 ? 100 : 0) : whiteShare(last.cp);
+      const flip = orientation === 'b';
+      w.style.height = pct + '%';
+      w.style.top = flip ? '0' : 'auto';
+      w.style.bottom = flip ? 'auto' : '0';
+      const whiteAhead = last.mate ? last.mate > 0 : last.cp >= 0;
+      // the number sits at the end of the side that is ahead
+      const atBottom = whiteAhead !== flip;
+      l.style.top = atBottom ? 'auto' : '2px';
+      l.style.bottom = atBottom ? '2px' : 'auto';
+      l.className = 'ebl ' + (whiteAhead ? 'onwhite' : 'onblack');
+      l.textContent = last.mate ? '#' + Math.abs(last.mate) : (Math.abs(last.cp) / 100).toFixed(1);
+      el.title = (whiteAhead ? 'White' : 'Black') + ' is ahead: ' + (last.mate ? 'mate in ' + Math.abs(last.mate) : (Math.abs(last.cp) / 100).toFixed(2) + ' pawns');
+    },
+    show(on) { el.style.visibility = on ? 'visible' : 'hidden'; },
+  };
+  return api;
+}
+
+/**
+ * Evaluate every position you show it. A newer position cancels an older one that has not started.
+ * onResult(r) lets the caller print the score or best move.
+ */
+export function createLive(app, bar, onResult = () => {}) {
+  let token = 0;
+  return function update(fen, orientation) {
+    const t = ++token;
+    bar.show(engineOn());
+    if (!engineOn()) { onResult(null); return; }
+    bar.set(null, orientation);
+    onResult(null);
+    app.getEngine().evaluate(fen, 14, () => t !== token).then(
+      (r) => { if (r && t === token) { bar.set(r, orientation); onResult(r); } },
+      (e) => { if (t === token) { bar.el.title = 'Engine problem: ' + e.message; onResult({ error: e.message }); } },
+    );
+  };
+}
+
+/** "Engine: on/off" switch, remembered on this device. */
+export function engineToggle(btn, onChange) {
+  const paint = () => { btn.textContent = 'Engine: ' + (engineOn() ? 'on' : 'off'); btn.classList.toggle('on', engineOn()); };
+  paint();
+  btn.onclick = () => { store.set('engineOn', !engineOn()); paint(); onChange(); };
 }

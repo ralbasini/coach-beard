@@ -48,11 +48,12 @@ export class Engine {
   }
 
   /** Evaluate a FEN. Scores are centipawns from White's point of view. Cached on the device. */
-  evaluate(fen, depth = 14) {
+  evaluate(fen, depth = 14, stale = null) {
     const key = fenKey(fen) + '|' + depth;
     const cache = store.get('evals', {});
     if (cache[key]) return Promise.resolve(cache[key]);
     const run = async () => {
+      if (stale && stale()) return null; // the user already moved on
       await this.start();
       const chess = new Chess(fen);
       if (chess.isGameOver()) {
@@ -86,6 +87,7 @@ export class Engine {
     const p = this.chain.then(run, run);
     this.chain = p.catch(() => {});
     return p.then((r) => {
+      if (!r) return null;
       const c = store.get('evals', {});
       c[key] = r;
       store.set('evals', c);

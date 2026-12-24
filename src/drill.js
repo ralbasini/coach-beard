@@ -3,7 +3,7 @@ import { Board } from './board.js';
 import { grade, progress, isDue, faced, isFocus, focusCount } from './srs.js';
 import { store } from './store.js';
 import { fenKey } from './repertoire.js';
-import { h, pct, moveList, linksBox, iconButton } from './ui.js';
+import { h, pct, moveList, linksBox, iconButton, createEvalBar, createLive, engineToggle } from './ui.js';
 
 export function mountDrill(root, app) {
   const { openings } = app.rep;
@@ -13,13 +13,13 @@ export function mountDrill(root, app) {
   root.innerHTML = `
     <div class="layout">
       <div class="boardcol">
-        <div id="board"></div>
+        <div class="bw"><div id="evalbar"></div><div id="board"></div></div>
+        <div class="buttons under"><button id="eng" class="toggle"></button></div>
       </div>
       <aside class="panel">
         <label class="field">Train
           <select id="sel"></select>
         </label>
-        <div id="links"></div>
         <div class="status" id="status"></div>
         <div class="buttons">
           ${iconButton('back', 'back', 'Take back your last move (left arrow)')}
@@ -29,6 +29,7 @@ export function mountDrill(root, app) {
         <div class="movelist" id="movelist"></div>
         <div class="theory" id="theory"></div>
         <div class="stats" id="stats"></div>
+        <div id="links"></div>
       </aside>
     </div>`;
   const $ = (id) => root.querySelector('#' + id);
@@ -43,6 +44,9 @@ export function mountDrill(root, app) {
   for (const [v, t] of opts) sel.append(new Option(t, v, false, v === selection));
 
   const board = new Board($('board'), { onMove });
+  const bar = createEvalBar($('evalbar'));
+  const live = createLive(app, bar);
+  engineToggle($('eng'), () => live(st.chess.fen(), st.opening.color));
   const session = { done: 0, perfect: 0, mistakes: 0 };
   let run = 0;
   let st;
@@ -87,6 +91,7 @@ export function mountDrill(root, app) {
     const { opening, node, chess } = st;
     moveList($('movelist'), chess.history());
     board.set(chess, { orientation: opening.color, last: st.last, hint: null, interactive: false });
+    live(chess.fen(), opening.color);
     renderStats();
     if (!node.moves.size) return finish();
     if (node.turn === opening.color) {

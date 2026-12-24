@@ -2,7 +2,7 @@ import { Chess } from 'chess.js';
 import { Board } from './board.js';
 import { faced, getRec } from './srs.js';
 import { fmtMoves } from './repertoire.js';
-import { h, moveList, linksBox, iconButton } from './ui.js';
+import { h, moveList, linksBox, iconButton, createEvalBar, createLive, engineToggle } from './ui.js';
 import { fmtEval } from './engine.js';
 
 export function mountExplore(root, app, params = {}) {
@@ -16,23 +16,24 @@ export function mountExplore(root, app, params = {}) {
   root.innerHTML = `
     <div class="layout">
       <div class="boardcol">
-        <div id="board"></div>
+        <div class="bw"><div id="evalbar"></div><div id="board"></div></div>
         <div class="buttons">
           ${iconButton('back', 'back', 'Back one move')}
           ${iconButton('reset', 'start', 'Back to the start')}
           ${iconButton('flip', 'flip', 'Flip the board')}
+          <button id="eng" class="toggle"></button>
         </div>
       </div>
       <aside class="panel">
         <label class="field">Opening
           <select id="sel"></select>
         </label>
-        <div id="links"></div>
         <div class="status" id="status"></div>
-        <div class="engine"><button id="ask" title="Run Stockfish on this position, on your device">Ask Stockfish</button><span id="ev" class="muted"></span></div>
-        <div class="movelist" id="movelist"></div>
         <div id="moves" class="moves"></div>
+        <div class="engine"><span id="ev" class="muted"></span></div>
+        <div class="movelist" id="movelist"></div>
         <div class="theory" id="theory"></div>
+        <div id="links"></div>
       </aside>
     </div>`;
   const $ = (id) => root.querySelector('#' + id);
@@ -40,6 +41,11 @@ export function mountExplore(root, app, params = {}) {
   for (const o of openings) sel.append(new Option(`${o.name} (${o.color === 'w' ? 'White' : 'Black'})`, o.id, false, o === opening));
   let orientation = opening.color;
   const board = new Board($('board'), { onMove });
+  const bar = createEvalBar($('evalbar'));
+  const live = createLive(app, bar, (r) => {
+    $('ev').textContent = !r ? '' : r.error ? 'Engine problem: ' + r.error : `${fmtEval(r)}${r.best ? `, best move ${r.best}` : ''}`;
+  });
+  engineToggle($('eng'), () => live(chess.fen(), orientation));
 
   function replay() {
     chess = new Chess();
@@ -60,7 +66,7 @@ export function mountExplore(root, app, params = {}) {
 
   function render(msg) {
     const lastE = replay();
-    $('ev').textContent = '';
+    live(chess.fen(), orientation);
     const hist = chess.history({ verbose: true });
     const lm = hist[hist.length - 1];
     board.set(chess, { orientation, last: lm ? { from: lm.from, to: lm.to } : null, interactive: true });
@@ -68,7 +74,7 @@ export function mountExplore(root, app, params = {}) {
     $('status').className = 'status' + (!node ? ' warn' : '');
     $('status').textContent = msg || (!node
       ? `Out of book. Last book position: ${fmtMoves(path.slice(0, leftAt)) || 'the start'}. Keep playing freely, or press Back.`
-      : node.moves.size ? (node.turn === opening.color ? 'Your move. Book options:' : 'Opponent options:') : 'End of the book here.');
+      : node.moves.size ? (node.turn === opening.color ? 'Your options:' : 'Opponent options:') : 'End of the book here.');
     $('links').replaceChildren(linksBox(opening));
     const mv = $('moves');
     mv.replaceChildren();
@@ -79,15 +85,17 @@ export function mountExplore(root, app, params = {}) {
       const b = h('button', 'mv');
       const f = faced(opening.id, node.key, e.san);
       b.append(h('b', '', e.san));
-      const small = h('small', '', [...e.lines][0] + (e.lines.size > 1 ? ` +${e.lines.size - 1}` : '') + (f ? `  \u00b7 faced ${f}x` : ''));
+      const small = h('small', '', (e.lines.size > 1 ? `${e.lines.size} lines` : [...e.lines][0]) + (f ? `  \u00b7 faced ${f}x` : ''));
       b.append(small);
       b.onclick = () => { path.push(e.san); render(); };
       mv.append(b);
     }
     if (lastE && lastE.comments.size) t.append(h('div', 'note mine', [...lastE.comments].join(' ')));
+    // Show plans only once the position has narrowed down to a few lines (or the book ends here).
     const names = new Set();
     for (const e of node.moves.values()) e.lines.forEach((n) => names.add(n));
-    if (lastE) lastE.lines.forEach((n) => names.add(n));
+    if (!node.moves.size && lastE) lastE.lines.forEach((n) => names.add(n));
+    if (names.size > 3) names.clear();
     const shown = [...names].map((n) => opening.lines.find((l) => l.name === n)).filter((l) => l && l.summary);
     for (const l of shown.slice(0, 6)) {
       const box = h('div', 'summary');
@@ -111,16 +119,6 @@ export function mountExplore(root, app, params = {}) {
   }
 
   sel.onchange = () => { opening = openings.find((o) => o.id === sel.value); path = []; orientation = opening.color; render(); };
-  $('ask').onclick = async () => {
-    const fen = chess.fen();
-    $('ask').disabled = true;
-    $('ev').textContent = 'thinking...';
-    try {
-      const r = await app.getEngine().evaluate(fen, 16);
-      if (chess.fen() === fen) $('ev').textContent = `${fmtEval(r)} (White's view)${r.best ? `, best move ${r.best}` : ''}, depth ${r.depth}`;
-    } catch (e) { $('ev').textContent = 'Engine problem: ' + e.message; }
-    $('ask').disabled = false;
-  };
   $('back').onclick = () => { path.pop(); render(); };
   $('reset').onclick = () => { path = []; render(); };
   $('flip').onclick = () => { orientation = orientation === 'w' ? 'b' : 'w'; render(); };

@@ -92,3 +92,7 @@ th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--lin
 
 button.icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; padding: 0; }
 .page.wide { max-width: 980px; }
+
+.engine { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.engine .muted { font-variant-numeric: tabular-nums; }
+.engcell { white-space: normal; min-width: 220px; }

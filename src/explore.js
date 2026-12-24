@@ -3,6 +3,7 @@ import { Board } from './board.js';
 import { faced, getRec } from './srs.js';
 import { fmtMoves } from './repertoire.js';
 import { h, moveList, linksBox, iconButton } from './ui.js';
+import { fmtEval } from './engine.js';
 
 export function mountExplore(root, app, params = {}) {
   const { openings } = app.rep;
@@ -28,6 +29,7 @@ export function mountExplore(root, app, params = {}) {
         </label>
         <div id="links"></div>
         <div class="status" id="status"></div>
+        <div class="engine"><button id="ask" title="Run Stockfish on this position, on your device">Ask Stockfish</button><span id="ev" class="muted"></span></div>
         <div class="movelist" id="movelist"></div>
         <div id="moves" class="moves"></div>
         <div class="theory" id="theory"></div>
@@ -58,6 +60,7 @@ export function mountExplore(root, app, params = {}) {
 
   function render(msg) {
     const lastE = replay();
+    $('ev').textContent = '';
     const hist = chess.history({ verbose: true });
     const lm = hist[hist.length - 1];
     board.set(chess, { orientation, last: lm ? { from: lm.from, to: lm.to } : null, interactive: true });
@@ -108,6 +111,16 @@ export function mountExplore(root, app, params = {}) {
   }
 
   sel.onchange = () => { opening = openings.find((o) => o.id === sel.value); path = []; orientation = opening.color; render(); };
+  $('ask').onclick = async () => {
+    const fen = chess.fen();
+    $('ask').disabled = true;
+    $('ev').textContent = 'thinking...';
+    try {
+      const r = await app.getEngine().evaluate(fen, 16);
+      if (chess.fen() === fen) $('ev').textContent = `${fmtEval(r)} (White's view)${r.best ? `, best move ${r.best}` : ''}, depth ${r.depth}`;
+    } catch (e) { $('ev').textContent = 'Engine problem: ' + e.message; }
+    $('ask').disabled = false;
+  };
   $('back').onclick = () => { path.pop(); render(); };
   $('reset').onclick = () => { path = []; render(); };
   $('flip').onclick = () => { orientation = orientation === 'w' ? 'b' : 'w'; render(); };

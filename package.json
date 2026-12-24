@@ -5,13 +5,16 @@
   "type": "module",
   "description": "Opening drill trainer (Caro-Kann, Grunfeld, Scotch, Alapin)",
   "scripts": {
+    "predev": "node scripts/copy-engine.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/copy-engine.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node scripts/check-repertoire.mjs"
   },
   "dependencies": {
-    "chess.js": "^1.4.0"
+    "chess.js": "^1.4.0",
+    "stockfish": "^19.0.2"
   },
   "devDependencies": {
     "vite": "^8.4.6"

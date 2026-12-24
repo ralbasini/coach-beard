@@ -1,6 +1,7 @@
 import './style.css';
 import { loadRepertoire } from './repertoire.js';
 import { store } from './store.js';
+import { Engine } from './engine.js';
 import { mountDrill } from './drill.js';
 import { mountExplore } from './explore.js';
 import { mountGames } from './games.js';
@@ -19,6 +20,7 @@ app.go = (tab, params) => {
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   cleanup = views[tab](document.getElementById('view'), app, params) || (() => {});
 };
+app.getEngine = () => (app.engine ||= new Engine());
 app.reload = () => { app.rep = loadRepertoire(store.get('text')); };
 
 document.querySelectorAll('nav button').forEach((b) => (b.onclick = () => app.go(b.dataset.tab)));

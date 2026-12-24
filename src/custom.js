@@ -2,7 +2,8 @@ import { Chess } from 'chess.js';
 import { Board } from './board.js';
 import { store } from './store.js';
 import { grade } from './srs.js';
-import { fenKey, fmtMoves } from './repertoire.js';
+import { fenKey, fmtMoves, parseText, DEFAULT_TEXT } from './repertoire.js';
+import { analyzePosition, fmtEval, verdict } from './engine.js';
 import { syncGames } from './games.js';
 import { h, pct, moveList, iconButton } from './ui.js';
 
@@ -15,7 +16,7 @@ export function buildPuzzles(rep, openings, limit = 30) {
     const c = new Chess();
     try { d.path.forEach((s) => c.move(s)); } catch { continue; }
     const node = o.nodes.get(fenKey(c.fen()));
-    if (!node || !node.moves.size) continue;
+    if (!node || !node.moves.size || node.moves.has(d.played)) continue;
     const id = o.id + '|' + node.key;
     let p = byPos.get(id);
     if (!p) { p = { id, o, node, path: d.path, played: [], n: 0, w: 0, d: 0, l: 0 }; byPos.set(id, p); }
@@ -23,11 +24,53 @@ export function buildPuzzles(rep, openings, limit = 30) {
     p.n += d.n; p.w += d.w; p.d += d.d; p.l += d.l;
   }
   const list = [...byPos.values()];
-  for (const p of list) p.priority = p.n * (1 + (2 * (p.l + p.d / 2)) / p.n);
-  return list.sort((a, b) => b.priority - a.priority).slice(0, limit);
+  const analysis = store.get('analysis', {});
+  for (const p of list) {
+    const an = analysis[p.id];
+    p.priority = an
+      ? p.played.reduce((a, x) => a + x.n * (0.2 + Math.min(an.played[x.san] ? an.played[x.san].loss : 100, 300) / 100), 0)
+      : p.n * (1 + (2 * (p.l + p.d / 2)) / p.n);
+  }
+  // Positions the engine has checked are ranked by real cost; unchecked ones come after them.
+  return list.sort((a, b) => (!!analysis[b.id] - !!analysis[a.id]) || b.priority - a.priority).slice(0, limit);
 }
 
 const rec = (x) => `${x.w}-${x.d}-${x.l}`;
+const pawns = (cp) => (cp / 100).toFixed(1);
+const LABEL = { fine: 'fine', inaccuracy: 'inaccuracy', mistake: 'mistake', blunder: 'blunder' };
+
+/** Engine verdict for one position as short text, or '' when not analysed yet. */
+function engineText(an, p) {
+  if (!an) return '';
+  const parts = p.played.map((x) => {
+    const r = an.played[x.san];
+    if (!r) return '';
+    const v = verdict(r.loss);
+    return `${x.san}: ${LABEL[v]}${r.loss > 30 ? ` (-${pawns(r.loss)})` : ''}`;
+  }).filter(Boolean);
+  const bookLoss = Math.min(...Object.values(an.book).map((b) => b.loss));
+  if (Number.isFinite(bookLoss) && bookLoss > 50) parts.push(`book costs ${pawns(bookLoss)}${an.best ? `, engine prefers ${an.best}` : ''}`);
+  return parts.join('; ');
+}
+
+/** Append the move you actually play to the opening's section of the repertoire text. */
+function acceptMove(app, o, path, san) {
+  const text = store.get('text') || DEFAULT_TEXT;
+  const lines = text.split(/\r?\n/);
+  const hi = lines.findIndex((l) => l.startsWith('#') && l.slice(1).split('|')[0].trim() === o.name);
+  if (hi < 0) return 'Could not find the opening in the repertoire text.';
+  let end = lines.length;
+  for (let i = hi + 1; i < lines.length; i++) if (lines[i].startsWith('#')) { end = i; break; }
+  while (end > hi + 1 && lines[end - 1].trim() === '') end--;
+  const moves = [...path, san].map((s, i) => (i % 2 === 0 ? `${i / 2 + 1}. ` : '') + s).join(' ');
+  lines.splice(end, 0, `My choice ${san} after ${fmtMoves(path) || 'the start'}: ${moves} {Added from your games. Stockfish rates it fine.}`);
+  const next = lines.join('\n');
+  const { errors } = parseText(next);
+  if (errors.length) return errors[0];
+  store.set('text', next);
+  app.reload();
+  return '';
+}
 
 export function mountCustom(root, app) {
   root.innerHTML = `
@@ -69,15 +112,35 @@ export function mountCustom(root, app) {
     if (!puzzles.length) {
       el.append(h('p', 'muted', 'No deviations found. Your games stay inside the book.'));
     } else {
+      const analysis = store.get('analysis', {});
       const top = h('table');
-      top.innerHTML = '<tr><th>Position</th><th>You played</th><th>Book</th><th>Score</th></tr>';
-      for (const p of puzzles.slice(0, 6)) {
+      top.innerHTML = '<tr><th>Position</th><th>You played</th><th>Book</th><th>Score</th><th>Stockfish</th></tr>';
+      for (const p of puzzles.slice(0, 10)) {
         const tr = h('tr');
+        const an = analysis[p.id];
         const pl = p.played.map((x) => `${x.san} (${x.n}x)`).join(', ');
         tr.innerHTML = `<td>${fmtMoves(p.path) || 'start'}</td><td>${pl}</td><td><b>${[...p.node.moves.keys()].join(', ')}</b></td><td>${rec(p)}</td>`;
+        const td = h('td', 'engcell', engineText(an, p) || 'not checked');
+        if (an) for (const x of p.played) {
+          const r = an.played[x.san];
+          if (r && verdict(r.loss) === 'fine') {
+            const b = h('button', 'small', `Keep ${x.san}`);
+            b.title = 'Add this move to your repertoire and drop it from the exercises';
+            b.onclick = () => { const err = acceptMove(app, p.o, p.path, x.san); if (err) $('msg').textContent = err; else plan(store.get('report')); };
+            td.append(' ', b);
+          }
+        }
+        tr.append(td);
         top.append(tr);
       }
       el.append(top);
+      const eng = h('div', 'buttons');
+      const checkBtn = h('button', '', Object.keys(analysis).length ? 'Re-check with Stockfish' : 'Check with Stockfish');
+      checkBtn.title = 'Runs the Stockfish engine on your device. About a second per position.';
+      const prog = h('span', 'muted', '');
+      checkBtn.onclick = () => runEngine(puzzles, checkBtn, prog);
+      eng.append(checkBtn, prog);
+      el.append(eng);
       const row = h('div', 'buttons');
       const start = h('button', 'primary', `Start ${puzzles.length} exercises`);
       start.onclick = () => session(puzzles, rep);
@@ -147,7 +210,12 @@ export function mountCustom(root, app) {
       $('status').textContent = 'Find the book move.';
       const m = $('mistake');
       m.replaceChildren(h('h4', '', 'Your mistake'));
-      for (const x of p.played) m.append(h('p', '', `You played ${x.san} here in ${x.n} game${x.n > 1 ? 's' : ''}, scoring ${rec(x)} (wins-draws-losses).`));
+      const an = store.get('analysis', {})[p.id];
+      for (const x of p.played) {
+        const r = an && an.played[x.san];
+        const eng = r ? ` Stockfish: ${verdict(r.loss)}${r.loss > 30 ? `, ${pawns(r.loss)} pawns worse than the best move` : ''}.` : '';
+        m.append(h('p', '', `You played ${x.san} here in ${x.n} game${x.n > 1 ? 's' : ''}, scoring ${rec(x)} (wins-draws-losses).${eng}`));
+      }
       $('theory').replaceChildren();
       $('next').disabled = true;
       $('hint').disabled = false;
@@ -221,6 +289,28 @@ export function mountCustom(root, app) {
     load();
   }
 
+  let cancelled = false;
+  async function runEngine(puzzles, btn, prog) {
+    btn.disabled = true;
+    const analysis = store.get('analysis', {});
+    let i = 0;
+    try {
+      for (const p of puzzles) {
+        if (cancelled) return;
+        prog.textContent = `Stockfish is thinking... ${i} of ${puzzles.length}`;
+        if (!analysis[p.id] || analysis[p.id].depth < 14 || !p.played.every((x) => analysis[p.id].played[x.san])) {
+          analysis[p.id] = await analyzePosition(app.getEngine(), p, 14);
+          store.set('analysis', analysis);
+        }
+        i++;
+      }
+      plan(store.get('report'));
+    } catch (e) {
+      prog.textContent = 'Engine problem: ' + e.message;
+      btn.disabled = false;
+    }
+  }
+
   $('go').onclick = async () => {
     const user = $('user').value.trim();
     if (!user) return;
@@ -247,5 +337,5 @@ export function mountCustom(root, app) {
     $('msg').textContent = `Last analysis: ${new Date(saved.when).toLocaleString()} for ${saved.user}, ${saved.months || '?'} month(s).`;
     plan(saved);
   }
-  return () => {};
+  return () => { cancelled = true; };
 }

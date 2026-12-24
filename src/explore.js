@@ -4,6 +4,7 @@ import { faced, getRec } from './srs.js';
 import { fmtMoves } from './repertoire.js';
 import { h, moveList, linksBox, iconButton, createEvalBar, createLive, engineToggle } from './ui.js';
 import { fmtEval } from './engine.js';
+import { popularMove } from './popular.js';
 
 export function mountExplore(root, app, params = {}) {
   const { openings } = app.rep;
@@ -27,6 +28,9 @@ export function mountExplore(root, app, params = {}) {
       <aside class="panel">
         <label class="field">Opening
           <select id="sel"></select>
+        </label>
+        <label class="field">Play a variation
+          <select id="var"><option value="">Choose a variation...</option></select>
         </label>
         <div class="movelist" id="movelist"></div>
         <div class="status" id="status"></div>
@@ -86,7 +90,7 @@ export function mountExplore(root, app, params = {}) {
       const opt = h('div', 'opt');
       const b = h('button', 'mv', e.san);
       const f = faced(opening.id, node.key, e.san);
-      b.onclick = () => { path.push(e.san); render(); };
+      b.onclick = () => { cancelVariant(); path.push(e.san); render(); };
       // Hover or keyboard focus shows the piece moving, without playing it.
       for (const [ev, fn] of [['mouseenter', () => board.preview(e.from, e.to)], ['focus', () => board.preview(e.from, e.to)], ['mouseleave', () => board.clearPreview()], ['blur', () => board.clearPreview()]]) b.addEventListener(ev, fn);
       const cap = h('div', 'cap', e.lines.size > 1 ? `${e.lines.size} lines` : [...e.lines][0]);
@@ -118,8 +122,56 @@ export function mountExplore(root, app, params = {}) {
   function onMove(from, to) {
     const m = chess.moves({ verbose: true }).find((x) => x.from === from && x.to === to);
     if (!m) return;
+    cancelVariant();
     path.push(m.san);
     render();
+  }
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let vtoken = 0;
+  const cancelVariant = () => { vtoken++; };
+
+  function fillVariants() {
+    const v = $('var');
+    v.replaceChildren(new Option('Choose a variation...', ''));
+    opening.lines.forEach((l, i) => v.append(new Option(l.name, String(i))));
+  }
+
+  /** Play a book line, then keep going with the most played master moves up to move 15. */
+  async function playVariant(line) {
+    const my = ++vtoken;
+    clearTimeout(timer);
+    path = [];
+    orientation = opening.color;
+    render();
+    for (const m of line.moves) {
+      if (my !== vtoken) return;
+      path.push(m.san);
+      render('Playing: ' + line.name);
+      await sleep(420);
+    }
+    try {
+      let extended = 0;
+      while (path.length < 30) {
+        if (my !== vtoken) return;
+        const mv = await popularMove(chess.fen());
+        if (my !== vtoken) return;
+        if (!mv) break;
+        path.push(mv.san);
+        extended++;
+        render(`Beyond the book: ${mv.san} is the most played master move (${mv.share}%, ${mv.games.toLocaleString()} games)`);
+        await sleep(420);
+      }
+      if (my === vtoken) $('status').textContent = extended
+        ? `Book line, then ${extended} of the most played master moves (yellow). Source: Lichess masters database.`
+        : 'End of the book line. The masters database has too few games beyond this point.';
+    } catch (e) {
+      if (my === vtoken) $('status').textContent = 'Book line only. ' + e.message;
+    }
+    if (my === vtoken) {
+      if (line.summary) { const b = h('div', 'summary'); b.append(h('h4', '', line.name), h('p', '', line.summary)); $('theory').replaceChildren(b); }
+      $('var').value = '';
+    }
   }
 
   /** The first moves that need no decision: your forced reply, or the usual first move of the opponent. */
@@ -152,10 +204,12 @@ export function mountExplore(root, app, params = {}) {
     step();
   }
 
-  sel.onchange = () => { opening = openings.find((o) => o.id === sel.value); playIntro(); };
-  $('back').onclick = () => { path.pop(); render(); };
-  $('reset').onclick = () => { path = []; render(); };
+  sel.onchange = () => { cancelVariant(); opening = openings.find((o) => o.id === sel.value); fillVariants(); playIntro(); };
+  $('var').onchange = () => { const i = $('var').value; if (i !== '') playVariant(opening.lines[+i]); };
+  $('back').onclick = () => { cancelVariant(); path.pop(); render(); };
+  $('reset').onclick = () => { cancelVariant(); path = []; render(); };
   $('flip').onclick = () => { orientation = orientation === 'w' ? 'b' : 'w'; render(); };
+  fillVariants();
   if (params.path) render(); else playIntro();
-  return () => clearTimeout(timer);
+  return () => { cancelVariant(); clearTimeout(timer); };
 }

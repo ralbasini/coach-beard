@@ -84,7 +84,7 @@ th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--lin
 
 @media (max-width: 760px) {
   .layout { flex-direction: column; align-items: stretch; gap: 10px; }
-  .boardcol { --bs: min(calc(100vw - 54px), calc(100svh - 300px)); width: calc(var(--bs) + 30px); margin: 0 auto; }
+  .boardcol { --bs: min(calc(100vw - 24px), calc(100svh - 330px)); width: var(--bs); margin: 0 auto; }
   .panel { min-width: 0; }
   .theory { max-height: 30vh; }
   main { padding: 8px 12px; }
@@ -104,9 +104,12 @@ button.icon { display: inline-flex; align-items: center; justify-content: center
 .engcell { white-space: normal; min-width: 220px; }
 
 .bw { display: flex; gap: 8px; align-items: flex-start; }
-.evalbar { position: relative; flex: none; width: 22px; height: var(--bs); background: #3a3835; border-radius: 4px; overflow: hidden; }
-.evalbar .ebw { position: absolute; left: 0; right: 0; background: #f2f2f2; height: 50%; transition: height .35s ease; }
+.evalbar { --share: 50%; position: relative; flex: none; width: 22px; height: var(--bs); background: #3a3835; border-radius: 4px; overflow: hidden; }
+.evalbar .ebw { position: absolute; left: 0; right: 0; bottom: 0; height: var(--share); background: #f2f2f2; transition: height .35s ease, width .35s ease; }
+.evalbar.flip .ebw { bottom: auto; top: 0; }
 .evalbar .ebl { position: absolute; left: 0; right: 0; text-align: center; font: 700 10px/1 system-ui; font-variant-numeric: tabular-nums; }
+.evalbar .ebl.lw { bottom: 2px; } .evalbar.flip .ebl.lw { bottom: auto; top: 2px; }
+.evalbar .ebl.lb { top: 2px; } .evalbar.flip .ebl.lb { top: auto; bottom: 2px; }
 .evalbar .ebl.onwhite { color: #222; } .evalbar .ebl.onblack { color: #ddd; }
 .evalbar.busy .ebw { opacity: .6; }
 button.toggle { display: inline-flex; align-items: center; gap: 8px; }
@@ -135,3 +138,15 @@ button.toggle.on { border-color: #3d8a4d; } button.toggle.on::before { backgroun
 .sq.light.last { background: var(--last-l); } .sq.dark.last { background: var(--last-d); }
 .sq.light.prev, .sq.light.sel { background: var(--sel-l); } .sq.dark.prev, .sq.dark.sel { background: var(--sel-d); }
 .sq.light.hint { background: var(--hint-l); } .sq.dark.hint { background: var(--hint-d); }
+
+/* Phones: eval bar horizontal above the board. Kept last so it overrides the desktop bar rules. */
+@media (max-width: 760px) {
+  .bw { flex-direction: column; gap: 6px; }
+  .evalbar { width: var(--bs); height: 20px; }
+  .evalbar .ebw { top: 0; bottom: 0; left: 0; right: auto; height: auto; width: var(--share); }
+  .evalbar.flip .ebw { left: auto; right: 0; top: 0; bottom: 0; }
+  .evalbar .ebl { left: auto; right: auto; top: 50%; bottom: auto; transform: translateY(-50%); }
+  .evalbar .ebl.lw { left: 6px; right: auto; bottom: auto; } .evalbar.flip .ebl.lw { left: auto; right: 6px; top: 50%; bottom: auto; }
+  .evalbar .ebl.lb { right: 6px; left: auto; top: 50%; bottom: auto; } .evalbar.flip .ebl.lb { right: auto; left: 6px; top: 50%; bottom: auto; }
+  .buttons.under { margin-left: 0; }
+}

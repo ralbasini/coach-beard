@@ -73,18 +73,16 @@ export function createEvalBar(el) {
     set(r, orientation = 'w') {
       if (r) last = r;
       el.classList.toggle('busy', !r);
-      if (!last) { w.style.height = '50%'; l.textContent = ''; return; }
+      el.classList.toggle('flip', orientation === 'b');
+      if (!last) { el.style.setProperty('--share', '50%'); l.textContent = ''; return; }
       const pct = last.mate ? (last.mate > 0 ? 100 : 0) : whiteShare(last.cp);
-      const flip = orientation === 'b';
-      w.style.height = pct + '%';
-      w.style.top = flip ? '0' : 'auto';
-      w.style.bottom = flip ? 'auto' : '0';
       const whiteAhead = last.mate ? last.mate > 0 : last.cp >= 0;
+      // Layout is pure CSS: vertical beside the board on desktop, horizontal above it on phones.
+      // "flip" = Black at the bottom, so White's end of the bar swaps sides.
+      el.style.setProperty('--share', pct + '%');
+      el.classList.toggle('flip', orientation === 'b');
       // the number sits at the end of the side that is ahead
-      const atBottom = whiteAhead !== flip;
-      l.style.top = atBottom ? 'auto' : '2px';
-      l.style.bottom = atBottom ? '2px' : 'auto';
-      l.className = 'ebl ' + (whiteAhead ? 'onwhite' : 'onblack');
+      l.className = 'ebl ' + (whiteAhead ? 'lw onwhite' : 'lb onblack');
       l.textContent = last.mate ? '#' + Math.abs(last.mate) : (Math.abs(last.cp) / 100).toFixed(1);
       el.title = (whiteAhead ? 'White' : 'Black') + ' is ahead: ' + (last.mate ? 'mate in ' + Math.abs(last.mate) : (Math.abs(last.cp) / 100).toFixed(2) + ' pawns');
     },

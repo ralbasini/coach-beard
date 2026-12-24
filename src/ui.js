@@ -42,6 +42,7 @@ export function tipsBox(opening) {
 
 const ICONS = {
   back: '<path d="M15 5l-7 7 7 7"/>',
+  next: '<path d="M9 5l7 7-7 7"/>',
   start: '<path d="M6 5v14"/><path d="M18 5l-9 7 9 7"/>',
   flip: '<path d="M8 4v14"/><path d="M4 14l4 4 4-4"/><path d="M16 20V6"/><path d="M12 10l4-4 4 4"/>',
 };

@@ -12,6 +12,10 @@ export function mountExplore(root, app, params = {}) {
   let path = params.path ? [...params.path] : [];
   let chess;
   let node;
+  let redo = []; // moves taken back with Back, newest last to replay
+  let keepRedo = false;
+  let bestSan = null; // engine's best move for the current position
+  const syncNext = () => { $('next').disabled = !redo.length && !bestSan; $('next').title = redo.length ? 'Next move' : 'Play the engine best move'; };
   let leftAt = -1; // index in path of the first move that is not in the book
 
   root.innerHTML = `
@@ -20,6 +24,7 @@ export function mountExplore(root, app, params = {}) {
         <div class="bw"><div id="evalbar"></div><div id="board"></div></div>
         <div class="buttons">
           ${iconButton('back', 'back', 'Back one move')}
+          ${iconButton('next', 'next', 'Next move')}
           ${iconButton('reset', 'start', 'Back to the start')}
           ${iconButton('flip', 'flip', 'Flip the board')}
           <button id="eng" class="toggle"></button>
@@ -48,6 +53,8 @@ export function mountExplore(root, app, params = {}) {
     // Gold border on the book move the engine likes best.
     const strip = (m) => m.replace(/[+#]/g, '');
     const best = r && !r.error && r.best ? strip(r.best) : null;
+    bestSan = r && !r.error && r.best ? r.best : null;
+    syncNext();
     document.querySelectorAll('#moves .mv').forEach((b) => b.classList.toggle('best', !!best && strip(b.textContent) === best));
   });
   engineToggle($('eng'), () => live(chess.fen(), orientation));
@@ -70,12 +77,16 @@ export function mountExplore(root, app, params = {}) {
   }
 
   function render(msg) {
+    if (!keepRedo) redo = [];
+    keepRedo = false;
+    bestSan = null;
+    syncNext();
     const lastE = replay();
     live(chess.fen(), orientation);
     const hist = chess.history({ verbose: true });
     const lm = hist[hist.length - 1];
     board.set(chess, { orientation, last: lm ? { from: lm.from, to: lm.to } : null, interactive: true });
-    moveList($('movelist'), path, { offFrom: node ? -1 : leftAt, onPick: (i) => { path = path.slice(0, i + 1); render(); } });
+    moveList($('movelist'), path, { offFrom: node ? -1 : leftAt, onPick: (i) => { redo = path.slice(i + 1).reverse(); keepRedo = true; path = path.slice(0, i + 1); render(); } });
     $('status').className = 'status' + (!node ? ' warn' : '');
     $('status').textContent = msg || (!node
       ? `Out of book. Last book position: ${fmtMoves(path.slice(0, leftAt)) || 'the start'}. Keep playing freely, or press Back.`
@@ -245,7 +256,8 @@ export function mountExplore(root, app, params = {}) {
     playIntro();
   }
   $('var').onchange = () => { const i = $('var').value; if (i !== '') playVariant(opening.lines[+i]); };
-  $('back').onclick = () => { cancelVariant(); path.pop(); render(); };
+  $('back').onclick = () => { cancelVariant(); const m = path.pop(); const rd = redo; if (m) rd.push(m); redo = rd; keepRedo = true; render(); };
+  $('next').onclick = () => { cancelVariant(); const m = redo.length ? redo.pop() : bestSan; if (m) path.push(m); keepRedo = true; render(); };
   $('reset').onclick = () => { cancelVariant(); path = []; render(); };
   $('flip').onclick = () => { orientation = orientation === 'w' ? 'b' : 'w'; render(); };
   fillVariants();

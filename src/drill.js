@@ -4,7 +4,7 @@ import { grade, progress, isDue, faced, isFocus, focusCount } from './srs.js';
 import { store } from './store.js';
 import { fenKey } from './repertoire.js';
 import { fmtEval, verdict } from './engine.js';
-import { h, pct, moveList, linksBox, iconButton, createEvalBar, createLive, engineToggle } from './ui.js';
+import { h, pct, moveList, linksBox, tipsBox, iconButton, createEvalBar, createLive, engineToggle } from './ui.js';
 
 export function mountDrill(root, app) {
   const { openings } = app.rep;
@@ -84,7 +84,7 @@ export function mountDrill(root, app) {
       mistakes: 0, notes: [], summary: null, failedHere: false, hintLevel: 0, done: false, last: null,
     };
     $('theory').replaceChildren(h('p', 'muted', 'Notes about each move will show up here as you play.'));
-    $('links').replaceChildren(linksBox(opening));
+    $('links').replaceChildren(tipsBox(opening), linksBox(opening));
     advance();
   }
 

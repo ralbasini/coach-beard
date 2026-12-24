@@ -3,6 +3,8 @@
 //   Line name: 1. e4 c6 {comment on the move before it} 2. d4 ...
 //   > one-line summary of the plan (belongs to the line above)
 //   @ Video or article title | https://link   (right under an opening header)
+//   ! A rule of thumb for the whole opening   (shown in the Tips section)
+//   !@ 1. e4 e5 2. Nf3 | A tip tied to exactly this position (shown as a card in Theory)
 // Positions are merged, so transpositions between lines just work.
 // Starter theory written from general opening knowledge and built around the lines
 // found in your chess.com games. Check it against a book or engine and edit freely.
@@ -10,6 +12,11 @@
 # Caro-Kann | b
 @ How to CRUSH with the Caro-Kann! (GothamChess) | https://www.youtube.com/watch?v=ebfzL_GwiIE
 @ The only Caro-Kann guide you will ever need (IM Alex Banzea) | https://www.youtube.com/watch?v=8erPw1WADrQ
+! Bring the light-squared bishop out (...Bf5 or ...Bg4) before you play ...e6. That is the whole point of the Caro-Kann.
+! Against the Advance, hit d4 with ...c5 and ...Nc6 before White can support it with c3 and Nf3, and keep ...Bg4 and ...e6 for when they do.
+! In the Classical (...Bf5, ...Bg6) answer h4 with ...h6 so that h5 cannot trap the bishop, and trade the light-squared bishops on d3 when you can.
+! Against the Exchange and the Panov, the pawn on d5 is a target only if you let it be: blockade it, trade pieces, and use the c-file and the ...c5 or ...e5 breaks.
+! Avoid early queen moves and pawn grabs. You are solid, so let White overextend and punish it with the ...c5 and ...e5 breaks.
 
 Advance, 3...c5: 1. e4 c6 {The Caro-Kann: you prepare ...d5 with a solid pawn on c6, and the light-squared bishop stays free.} 2. d4 d5 3. e5 {The Advance. White gains space, but the pawn chain e5-d4 is now a target.} c5 {Your favourite. Hit d4 at once, before White has c3 and Nf3 in place.} 4. c3 {White holds d4.} cxd4 5. cxd4 Nc6 {Pile up on d4. The plan is ...Bg4, ...e6 and ...Nge7.} 6. Nf3 Bg4 {Develop the bishop outside the pawn chain, which is the whole point of the Caro.} 7. Be2 e6
 > Pressure d4 with ...Nc6 and ...Bg4. Trade the bishop for the knight on f3 when it helps, then undermine the centre with ...f6 or ...Nge7-f5.
@@ -100,6 +107,10 @@ Versus 1.d4, Semi-Slav setup: 1. d4 c6 2. Nf3 d5 3. c4 e6 4. e3 Nf6 5. Nc3 Nbd7
 
 # Grunfeld | b
 // Only a dozen Grunfeld games in your history, so treat this as a fresh start.
+! The Grunfeld is a fight for the centre: you let White build it so that you can hit it. Your main weapons are ...c5, ...Nc6 and the bishop on g7.
+! Trade the knight on c3 to remove a defender of d4, then pressure d4 with ...c5, ...Nc6, ...Bg4 and ...Qa5+ when the queen check is available.
+! Do not waste time with slow moves while White has a big centre. If you have no active plan, you are probably playing too passively.
+! Castle early. The bishop on g7 and the king on g8 are safe behind the fianchetto, and the rook on f8 or d8 will support the ...c5 break.
 
 Exchange, 7.Nf3: 1. d4 Nf6 2. c4 g6 3. Nc3 d5 {The Grunfeld: attack the centre right away rather than try to hold it.} 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 {The bishop hits c3 and the long diagonal. White has a big centre which Black will undermine.} 7. Nf3 c5 {Strike at the centre. This is the key counter-punch in every Grunfeld.} 8. Rb1 O-O 9. Be2 cxd4 10. cxd4 Qa5+ 11. Qd2 {Forced to block.} Qxd2+ 12. Bxd2 b6
 > Hit the centre with ...c5. The d4 pawn is the target; the queen check on a5 is the tool.
@@ -130,6 +141,12 @@ Via 2.Nf3: 1. d4 Nf6 2. Nf3 g6 3. c4 Bg7 4. Nc3 d5 5. cxd5 Nxd5 6. e4 Nxc3 7. bx
 # Scotch | w
 @ The most aggressive opening for White (Remote Chess Academy) | https://www.youtube.com/watch?v=k56f00GD59A
 @ Learn the Scotch Gambit in 20 minutes (Remote Chess Academy) | https://www.youtube.com/watch?v=QEYybZ8FYGE
+! The Scotch opens the centre at once. Use your lead in development: castle early, and put rooks on the open d- and e-files.
+! After 4.Nxd4 Nf6, take on c6 first (Nxc6 bxc6) and only then push e5, so that the knight cannot jump to d5 and Black's pawns are broken.
+! Watch for ...Qh4 and ...Qf6 against the knight on d4. Nb5 or Nxc6 are the standard answers. Do not leave a knight on d4 hanging in front of a queen.
+! In the Scotch Gambit (4.Bc4) you are a pawn down for development. Do not waste tempi: every move should develop a piece, castle or open a line.
+! The bishop on c4 is your best attacker against f7, so do not trade it for a pawn without a follow-up. Take on f7 only as part of a concrete sequence, such as check, then a fork or a capture that wins material.
+! If Black castles, f7 sacrifices rarely work unless you already have two more attackers lined up, for example Ng5 together with Qf3 or Qh5.
 
 Scotch, 4...Nxd4: 1. e4 e5 2. Nf3 Nc6 3. d4 {The Scotch: open the centre at once, rather than build slowly as in the Italian or Ruy Lopez.} exd4 4. Nxd4 Nxd4 5. Qxd4 {Centralised queen. Black cannot chase it easily and cannot castle quickly.} d6 6. Nc3 Nf6 7. Bd2 {Your usual.} Be7 8. O-O-O O-O
 > Queen on d4, open lines, and quick development. White has a small lead in development.
@@ -151,6 +168,9 @@ Scotch, 4...Bc5 5.Be3 d6: 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Be3 d6 6
 
 Scotch, 4...Qh4: 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Qh4 {Hits e4 and tries to cause trouble. The queen is exposed.} 5. Nb5 Bb4+ 6. c3 Qxe4+ 7. Qe2 Qxe2+ 8. Bxe2 Ba5
 > Trade queens if Black grabs e4, then use the extra development.
+
+!@ 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 | The bishop on c4 aims at f7, which only the king defends, but Bxf7+ Kxf7 now gives up a bishop for a pawn with no follow-up. Take on f7 only when it ends in something concrete: a check followed by a fork, the win of a piece or the queen, or a king left so exposed that your pieces are already aimed at it. Count attackers first: right now it is the bishop against the king. Add a second attacker (Ng5, Qf3 or Qh5, a rook after castling) before you think about the sacrifice.
+!@ 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 Nf6 5. e5 d5 6. Bb5 | f7 is not the point of this line. The bishop on b5 pins the knight on c6, because the d7 pawn has moved, so the plan is Nxd4 to win back the pawn. Do not give the bishop up for a pawn on f7 or for a knight on c6 without a concrete reason.
 
 Scotch Gambit, 4...Nf6: 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 {The Scotch Gambit, which you play often. Develop with tempo and give back the d4 pawn if needed.} Nf6 5. e5 d5 6. Bb5 Ne4 7. Nxd4 Bd7 8. Bxc6 bxc6 9. O-O Be7 10. f3 Ng5
 > Trade the bishop for the knight to damage Black's pawns, then play f3 and f4 against the knight on g5.
@@ -175,6 +195,10 @@ Philidor, Hanham: 1. e4 e5 2. Nf3 d6 3. d4 Nf6 4. Nc3 Nbd7 5. Bc4 Be7 6. O-O O-O
 
 # Alapin | w
 @ CRUSH the Sicilian Defense: the Alapin (GothamChess) | https://www.youtube.com/watch?v=VxV8l3x7hOg
+! The pawn on c3 supports d4. After ...cxd4 cxd4 you have a strong central pawn pair, so develop Nf3, Nc3, Bd3 or Be2, and castle.
+! Do not rush: you are playing for a big centre and easy development, not for a quick attack. Avoid early queen moves.
+! Against ...d5, exd5 Qxd5 and develop with tempo against the queen (Nf3, Be2, Be3). Against ...Nf6, e5 Nd5 d4 and the knight on d5 is under pressure.
+! Keep an eye on ...Qb6 and ...Bg4 pins. Support d4 and e4 with the pieces, not just with pawns.
 
 Alapin, 2...Nc6: 1. e4 c5 2. c3 {The Alapin. Build a big centre with d4 and avoid the open Sicilian theory.} Nc6 3. d4 cxd4 4. cxd4 d5 5. e5 Bf5 6. Nc3 e6 7. Nge2 Nge7
 > Take on d4 and build a solid centre.
@@ -203,12 +227,16 @@ Alapin, 2...d5: 1. e4 c5 2. c3 d5 3. exd5 Qxd5 4. d4 Nf6 5. Nf3 Bg4 6. Be2 e6 7.
 # Scandinavian | w
 @ Learn to beat the Scandinavian Defense (Remote Chess Academy) | https://www.youtube.com/watch?v=-kC7psyKG0s
 // Not in your stated repertoire, but you meet it often (54 games).
+! Develop with tempo against the queen: Nc3, d4, Nf3, Bc4 and Bd2. The queen has few good squares, so every move that hits it costs Black a tempo.
+! Take the lead in development seriously: castle early and open lines before Black can untangle.
 
 Scandinavian, 3...Qa5: 1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 c6 6. Bc4 Bf5 7. Bd2 e6
 > Develop quickly and aim at the queen. The queen on a5 has few good squares.
 
 # White vs other defences | w
 // Gaps found in your games: 1.e4 c6 (87 games), 1.e4 e6 (43), 1...g6, 1...d6, 1...b6. These lines are new.
+! Against the French and the Caro-Kann, space is your edge. Do not release the tension on e5 unless it wins something concrete.
+! Against the Pirc and the Modern, the 150 attack works: Be3, Qd2, f3, O-O-O, then h4 and g4. Castle long only once Black has committed to castling short.
 
 Versus Caro-Kann, Advance: 1. e4 c6 2. d4 d5 3. e5 Bf5 {Mainline Advance. Black gets the bishop out before ...e6.} 4. Nf3 e6 5. Be2 c5 6. Be3 cxd4 7. Nxd4 Ne7
 > Keep the pawn chain, play Nf3, Be2, Be3, and be ready for c4 or Nd2-f1-e3 plans.

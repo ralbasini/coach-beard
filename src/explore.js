@@ -1,8 +1,8 @@
 import { Chess } from 'chess.js';
 import { Board } from './board.js';
 import { faced, getRec } from './srs.js';
-import { fmtMoves } from './repertoire.js';
-import { h, moveList, linksBox, iconButton, createEvalBar, createLive, engineToggle } from './ui.js';
+import { fmtMoves, fenKey } from './repertoire.js';
+import { h, moveList, linksBox, tipsBox, iconButton, createEvalBar, createLive, engineToggle } from './ui.js';
 import { fmtEval } from './engine.js';
 import { popularMove } from './popular.js';
 
@@ -37,6 +37,7 @@ export function mountExplore(root, app, params = {}) {
         <div id="moves" class="moves"></div>
         <div class="engine"><span id="ev" class="muted"></span></div>
         <div class="theory" id="theory"></div>
+        <div id="tips"></div>
         <div id="links"></div>
       </aside>
     </div>`;
@@ -79,11 +80,18 @@ export function mountExplore(root, app, params = {}) {
     $('status').textContent = msg || (!node
       ? `Out of book. Last book position: ${fmtMoves(path.slice(0, leftAt)) || 'the start'}. Keep playing freely, or press Back.`
       : node.moves.size ? (node.turn === opening.color ? 'Your options:' : '') : 'End of the book here.');
+    $('tips').replaceChildren(tipsBox(opening));
     $('links').replaceChildren(linksBox(opening));
     const mv = $('moves');
     mv.replaceChildren();
     const t = $('theory');
     t.replaceChildren();
+    // Rule of thumb tied to exactly this position (also works for moves outside the book).
+    for (const text of opening.posTips.get(fenKey(chess.fen())) || []) {
+      const c = h('div', 'tipcard');
+      c.append(h('b', '', 'Tip for this position'), h('p', '', text));
+      t.append(c);
+    }
     if (!node) return;
     for (const e of [...node.moves.values()].sort((a, b) => faced(opening.id, node.key, b.san) - faced(opening.id, node.key, a.san))) {
       // Same-size button with only the move; the variant name sits underneath, outside the button.

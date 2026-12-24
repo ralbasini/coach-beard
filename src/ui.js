@@ -1,4 +1,5 @@
 import { store } from './store.js';
+import { GENERAL_TIPS } from './tips.js';
 export function h(tag, cls, text) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -20,6 +21,21 @@ export function linksBox(opening) {
     a.rel = 'noopener noreferrer';
     d.append(a);
   }
+  box.append(d);
+  return box;
+}
+
+/** Collapsible "Tips" section: rules of thumb for this opening, then the general ones. */
+export function tipsBox(opening) {
+  const box = h('div', 'links');
+  const own = opening.tips || [];
+  const d = h('details', 'theorybox');
+  d.open = store.get('tipsOpen', true);
+  d.addEventListener('toggle', () => store.set('tipsOpen', d.open));
+  d.append(h('summary', '', `Tips: rules of thumb (${own.length + GENERAL_TIPS.length})`));
+  const list = (items) => { const ul = h('ul', 'tiplist'); for (const t of items) ul.append(h('li', '', t)); return ul; };
+  if (own.length) d.append(h('div', 'muted tiphead', opening.name), list(own));
+  d.append(h('div', 'muted tiphead', 'In every opening'), list(GENERAL_TIPS));
   box.append(d);
   return box;
 }

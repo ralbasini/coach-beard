@@ -37,7 +37,7 @@ export function parseText(text) {
         cur = null;
         return;
       }
-      cur = { id: slug(name), name, color: col, lines: [], links: [] };
+      cur = { id: slug(name), name, color: col, lines: [], links: [], tips: [], posTips: new Map() };
       openings.push(cur);
       lastLine = null;
       return;
@@ -47,6 +47,22 @@ export function parseText(text) {
       if (!cur) errors.push(`Line ${i + 1}: a "@ Title | url" link must come after an opening header`);
       else if (!/^https?:\/\//.test(url || '')) errors.push(`Line ${i + 1}: link needs a URL, as in "@ Title | https://..."`);
       else cur.links.push({ title, url });
+      return;
+    }
+    if (line.startsWith('!')) {
+      if (!cur) { errors.push(`Line ${i + 1}: a tip must come after an opening header`); return; }
+      if (!line.startsWith('!@')) { cur.tips.push(line.slice(1).trim()); return; }
+      const bar = line.indexOf('|');
+      if (bar < 0) { errors.push(`Line ${i + 1}: position tips look like "!@ 1. e4 e5 | text"`); return; }
+      const c = new Chess();
+      let bad = false;
+      for (const { san } of tokenize(line.slice(2, bar))) {
+        try { c.move(san); } catch { errors.push(`Line ${i + 1}: illegal move "${san}" in a position tip`); bad = true; break; }
+      }
+      if (!bad) {
+        const k = fenKey(c.fen());
+        cur.posTips.set(k, [...(cur.posTips.get(k) || []), line.slice(bar + 1).trim()]);
+      }
       return;
     }
     if (line.startsWith('>')) {

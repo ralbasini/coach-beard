@@ -150,3 +150,9 @@ button.toggle.on { border-color: #3d8a4d; } button.toggle.on::before { backgroun
   .evalbar .ebl.lb { right: 6px; left: auto; top: 50%; bottom: auto; } .evalbar.flip .ebl.lb { right: auto; left: 6px; top: 50%; bottom: auto; }
   .buttons.under { margin-left: 0; }
 }
+
+.tiplist { margin: 0; padding: 0 0 8px 18px; }
+.tiplist li { margin: 6px 0; font-size: .92rem; color: #c3ccd6; }
+.tiphead { padding: 6px 0 0; font-weight: 600; }
+.tipcard { background: #17383b; border-left: 4px solid #3f9fa6; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+.tipcard b { color: #9fd0cf; } .tipcard p { margin: 4px 0 0; }

@@ -37,9 +37,16 @@ export function parseText(text) {
         cur = null;
         return;
       }
-      cur = { id: slug(name), name, color: col, lines: [] };
+      cur = { id: slug(name), name, color: col, lines: [], links: [] };
       openings.push(cur);
       lastLine = null;
+      return;
+    }
+    if (line.startsWith('@')) {
+      const [title, url] = line.slice(1).split('|').map((s) => s.trim());
+      if (!cur) errors.push(`Line ${i + 1}: a "@ Title | url" link must come after an opening header`);
+      else if (!/^https?:\/\//.test(url || '')) errors.push(`Line ${i + 1}: link needs a URL, as in "@ Title | https://..."`);
+      else cur.links.push({ title, url });
       return;
     }
     if (line.startsWith('>')) {

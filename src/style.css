@@ -27,7 +27,15 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; }
 .layout { display: flex; gap: 20px; align-items: flex-start; }
 .boardcol { --bs: min(calc(100vw - 24px), calc(100svh - 230px), 620px); width: var(--bs); flex: none; }
 .panel { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 12px; }
-.mvline { min-height: 1.5em; color: var(--muted); font-size: .9rem; margin-bottom: 4px; overflow-wrap: anywhere; }
+.movelist { background: var(--panel); border-radius: 8px; padding: 6px 8px; max-height: 24vh; overflow: auto; font-variant-numeric: tabular-nums; }
+.mrow { display: grid; grid-template-columns: 2.4em 1fr 1fr; align-items: center; }
+.mrow:nth-child(odd) { background: rgba(255, 255, 255, .03); }
+.mnum { color: var(--muted); padding: 2px 4px; }
+.mmv { padding: 2px 8px; border-radius: 4px; min-height: 1.6em; }
+.mmv.cur { background: #3b4651; color: #fff; font-weight: 600; }
+.mmv.off { color: var(--warn); }
+.mmv.click { cursor: pointer; }
+.mmv.click:hover { background: #333c46; }
 .buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .panel .buttons { margin-top: 0; }
 
@@ -75,3 +83,12 @@ th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--lin
   .theory { max-height: 30vh; }
   main { padding: 8px 12px; }
 }
+
+.links { display: flex; flex-direction: column; gap: 4px; }
+.links:empty { display: none; }
+.links a { color: #8fb8ff; text-decoration: none; padding: 4px 0; font-size: .92rem; }
+.links a:hover { text-decoration: underline; }
+.links a::before { content: '\25B6\FE0E  '; font-size: .7em; color: var(--muted); }
+
+button.icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; padding: 0; }
+.page.wide { max-width: 980px; }

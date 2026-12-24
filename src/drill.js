@@ -1,30 +1,32 @@
 import { Chess } from 'chess.js';
 import { Board } from './board.js';
-import { grade, progress, isDue, faced } from './srs.js';
+import { grade, progress, isDue, faced, isFocus, focusCount } from './srs.js';
 import { store } from './store.js';
-import { fmtMoves } from './repertoire.js';
-import { h, esc, pct } from './ui.js';
+import { fenKey } from './repertoire.js';
+import { h, pct, moveList, linksBox, iconButton } from './ui.js';
 
 export function mountDrill(root, app) {
   const { openings } = app.rep;
   let selection = store.get('drillSel', 'all');
-  if (selection !== 'all' && selection !== 'w' && selection !== 'b' && !openings.find((o) => o.id === selection)) selection = 'all';
+  if (!['all', 'w', 'b', 'weak'].includes(selection) && !openings.find((o) => o.id === selection)) selection = 'all';
 
   root.innerHTML = `
     <div class="layout">
       <div class="boardcol">
-        <div class="mvline" id="mvline">&nbsp;</div>
         <div id="board"></div>
       </div>
       <aside class="panel">
         <label class="field">Train
           <select id="sel"></select>
         </label>
+        <div id="links"></div>
         <div class="status" id="status"></div>
         <div class="buttons">
+          ${iconButton('back', 'back', 'Take back your last move (left arrow)')}
           <button id="hint">Hint</button>
           <button id="next" class="primary">Next line</button>
         </div>
+        <div class="movelist" id="movelist"></div>
         <div class="theory" id="theory"></div>
         <div class="stats" id="stats"></div>
       </aside>
@@ -35,6 +37,7 @@ export function mountDrill(root, app) {
     ['all', 'Everything'],
     ['w', 'All White openings'],
     ['b', 'All Black openings'],
+    ...(openings.some((o) => focusCount(o.id)) ? [['weak', 'My weak spots (from Custom)']] : []),
     ...openings.map((o) => [o.id, `${o.name} (${o.color === 'w' ? 'White' : 'Black'})`]),
   ];
   for (const [v, t] of opts) sel.append(new Option(t, v, false, v === selection));
@@ -45,7 +48,7 @@ export function mountDrill(root, app) {
   let st;
 
   const pool = () =>
-    openings.filter((o) => o.userNodes > 0 && (selection === 'all' || selection === o.color || selection === o.id));
+    openings.filter((o) => o.userNodes > 0 && (selection === 'all' || selection === o.color || selection === o.id || (selection === 'weak' && focusCount(o.id) > 0)));
 
   function dueBelow(opening, key, memo, seen = new Set()) {
     if (memo.has(key)) return memo.get(key);
@@ -53,6 +56,7 @@ export function mountDrill(root, app) {
     seen.add(key);
     const n = opening.nodes.get(key);
     let c = n.turn === opening.color && n.moves.size && isDue(opening.id, key) ? 1 : 0;
+    if (isFocus(opening.id, key)) c += 4;
     for (const e of n.moves.values()) c += dueBelow(opening, e.next, memo, seen);
     memo.set(key, c);
     return c;
@@ -69,18 +73,19 @@ export function mountDrill(root, app) {
     run++;
     const ops = pool();
     if (!ops.length) return;
-    const opening = weighted(ops, (o) => 1 + progress(o).due);
+    const opening = weighted(ops, (o) => 1 + progress(o).due + 6 * focusCount(o.id));
     st = {
       opening, chess: new Chess(), node: opening.root, trail: [], memo: new Map(),
-      mistakes: 0, failedHere: false, hintLevel: 0, done: false, last: null,
+      mistakes: 0, notes: [], summary: null, failedHere: false, hintLevel: 0, done: false, last: null,
     };
     $('theory').replaceChildren(h('p', 'muted', 'Notes about each move will show up here as you play.'));
+    $('links').replaceChildren(linksBox(opening));
     advance();
   }
 
   function advance() {
     const { opening, node, chess } = st;
-    $('mvline').textContent = chess.history().length ? fmtMoves(chess.history()) : 'Start position';
+    moveList($('movelist'), chess.history());
     board.set(chess, { orientation: opening.color, last: st.last, hint: null, interactive: false });
     renderStats();
     if (!node.moves.size) return finish();
@@ -120,6 +125,7 @@ export function mountDrill(root, app) {
     if (st.trail.length === 1) t.replaceChildren();
     const mine = (ply % 2 === 1) === (st.opening.color === 'w');
     const item = h('div', 'note' + (mine ? ' mine' : ''));
+    st.notes.push(item);
     item.append(h('b', '', label));
     if (e.comments.size) item.append(' ' + [...e.comments].join(' '));
     t.append(item);
@@ -186,9 +192,31 @@ export function mountDrill(root, app) {
       const l = st.opening.lines.find((x) => x.name === n);
       if (l && l.summary) box.append(h('p', '', l.summary));
     }
+    st.summary = box;
     $('theory').append(box);
     $('theory').scrollTop = $('theory').scrollHeight;
     renderStats();
+  }
+
+  /** Take back to your previous decision point so you can replay from there. */
+  function back() {
+    if (!st || !st.trail.length) return;
+    run++; // cancels a pending opponent move
+    const { chess, opening } = st;
+    do {
+      chess.undo();
+      st.trail.pop();
+      const n = st.notes.pop();
+      if (n) n.remove();
+    } while (st.trail.length && chess.turn() !== opening.color);
+    if (st.summary) { st.summary.remove(); st.summary = null; }
+    if (!st.trail.length) $('theory').replaceChildren(h('p', 'muted', 'Notes about each move will show up here as you play.'));
+    const hist = chess.history({ verbose: true });
+    const lm = hist[hist.length - 1];
+    st.last = lm ? { from: lm.from, to: lm.to } : null;
+    st.node = opening.nodes.get(fenKey(chess.fen()));
+    st.done = false;
+    advance();
   }
 
   function renderStats() {
@@ -202,8 +230,12 @@ export function mountDrill(root, app) {
 
   sel.onchange = () => { selection = sel.value; store.set('drillSel', selection); newRun(); };
   $('hint').onclick = hint;
+  $('back').onclick = back;
   $('next').onclick = newRun;
-  const key = (e) => { if (e.key === 'Enter' && st && st.done) newRun(); };
+  const key = (e) => {
+    if (e.key === 'Enter' && st && st.done) newRun();
+    else if (e.key === 'ArrowLeft') back();
+  };
   document.addEventListener('keydown', key);
   newRun();
   return () => { run++; document.removeEventListener('keydown', key); };

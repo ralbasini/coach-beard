@@ -2,11 +2,14 @@
 //   # Opening name | w   (you play White)   or   | b   (you play Black)
 //   Line name: 1. e4 c6 {comment on the move before it} 2. d4 ...
 //   > one-line summary of the plan (belongs to the line above)
+//   @ Video or article title | https://link   (right under an opening header)
 // Positions are merged, so transpositions between lines just work.
 // Starter theory written from general opening knowledge and built around the lines
 // found in your chess.com games. Check it against a book or engine and edit freely.
 
 # Caro-Kann | b
+@ How to CRUSH with the Caro-Kann! (GothamChess) | https://www.youtube.com/watch?v=ebfzL_GwiIE
+@ The only Caro-Kann guide you will ever need (IM Alex Banzea) | https://www.youtube.com/watch?v=8erPw1WADrQ
 
 Advance, 3...c5: 1. e4 c6 {The Caro-Kann: you prepare ...d5 with a solid pawn on c6, and the light-squared bishop stays free.} 2. d4 d5 3. e5 {The Advance. White gains space, but the pawn chain e5-d4 is now a target.} c5 {Your favourite. Hit d4 at once, before White has c3 and Nf3 in place.} 4. c3 {White holds d4.} cxd4 5. cxd4 Nc6 {Pile up on d4. The plan is ...Bg4, ...e6 and ...Nge7.} 6. Nf3 Bg4 {Develop the bishop outside the pawn chain, which is the whole point of the Caro.} 7. Be2 e6
 > Pressure d4 with ...Nc6 and ...Bg4. Trade the bishop for the knight on f3 when it helps, then undermine the centre with ...f6 or ...Nge7-f5.
@@ -125,6 +128,8 @@ Fianchetto: 1. d4 Nf6 2. c4 g6 3. g3 Bg7 4. Bg2 d5 5. cxd5 Nxd5 6. e4 Nb6 7. Ne2
 Via 2.Nf3: 1. d4 Nf6 2. Nf3 g6 3. c4 Bg7 4. Nc3 d5 5. cxd5 Nxd5 6. e4 Nxc3 7. bxc3 c5
 
 # Scotch | w
+@ The most aggressive opening for White (Remote Chess Academy) | https://www.youtube.com/watch?v=k56f00GD59A
+@ Learn the Scotch Gambit in 20 minutes (Remote Chess Academy) | https://www.youtube.com/watch?v=QEYybZ8FYGE
 
 Scotch, 4...Nxd4: 1. e4 e5 2. Nf3 Nc6 3. d4 {The Scotch: open the centre at once, rather than build slowly as in the Italian or Ruy Lopez.} exd4 4. Nxd4 Nxd4 5. Qxd4 {Centralised queen. Black cannot chase it easily and cannot castle quickly.} d6 6. Nc3 Nf6 7. Bd2 {Your usual.} Be7 8. O-O-O O-O
 > Queen on d4, open lines, and quick development. White has a small lead in development.
@@ -169,6 +174,7 @@ Philidor, Hanham: 1. e4 e5 2. Nf3 d6 3. d4 Nf6 4. Nc3 Nbd7 5. Bc4 Be7 6. O-O O-O
 > Control the centre with a4 and Qe2, then open lines.
 
 # Alapin | w
+@ CRUSH the Sicilian Defense: the Alapin (GothamChess) | https://www.youtube.com/watch?v=VxV8l3x7hOg
 
 Alapin, 2...Nc6: 1. e4 c5 2. c3 {The Alapin. Build a big centre with d4 and avoid the open Sicilian theory.} Nc6 3. d4 cxd4 4. cxd4 d5 5. e5 Bf5 6. Nc3 e6 7. Nge2 Nge7
 > Take on d4 and build a solid centre.
@@ -195,6 +201,7 @@ Alapin, 2...d5: 1. e4 c5 2. c3 d5 3. exd5 Qxd5 4. d4 Nf6 5. Nf3 Bg4 6. Be2 e6 7.
 > Develop with tempo against the queen.
 
 # Scandinavian | w
+@ Learn to beat the Scandinavian Defense (Remote Chess Academy) | https://www.youtube.com/watch?v=-kC7psyKG0s
 // Not in your stated repertoire, but you meet it often (54 games).
 
 Scandinavian, 3...Qa5: 1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 c6 6. Bc4 Bf5 7. Bd2 e6

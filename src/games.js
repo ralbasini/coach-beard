@@ -82,11 +82,24 @@ export function analyze(user, games, openings) {
   return { user, when: Date.now(), total, off, inBook, perOpening, me: list.filter((d) => d.type === 'me'), opp: list.filter((d) => d.type === 'opp'), faced };
 }
 
+/** Download, analyse and persist. Used by both My games and Custom. */
+export async function syncGames(user, months, app, onProgress) {
+  const games = await fetchGames(user, months, onProgress);
+  onProgress(`Analyzing ${games.length} games...`);
+  await new Promise((r) => setTimeout(r, 20));
+  const rep = analyze(user, games, app.rep.openings);
+  rep.months = months;
+  store.set('faced', rep.faced);
+  delete rep.faced;
+  store.set('report', rep);
+  return rep;
+}
+
 export function mountGames(root, app) {
   root.innerHTML = `
     <div class="page">
       <h2>Your games</h2>
-      <p class="muted">Pulls your public games from chess.com, checks them against your repertoire, and then weights the drill towards the lines you actually face. Nothing is stored anywhere except this device.</p>
+      <p class="muted">Pulls your public games from chess.com, checks them against your repertoire, and then weights Train towards the lines you actually face. Nothing is stored anywhere except this device.</p>
       <div class="form">
         <label class="field">chess.com username
           <input id="user" autocomplete="off" autocapitalize="off" placeholder="username" />
@@ -156,15 +169,9 @@ export function mountGames(root, app) {
     const msg = $('msg');
     msg.className = 'status';
     try {
-      const games = await fetchGames(user, +$('months').value, (t) => (msg.textContent = t));
-      msg.textContent = `Analyzing ${games.length} games...`;
-      await new Promise((r) => setTimeout(r, 20));
-      const rep = analyze(user, games, app.rep.openings);
-      store.set('faced', rep.faced);
-      delete rep.faced;
-      store.set('report', rep);
+      const rep = await syncGames(user, +$('months').value, app, (t) => (msg.textContent = t));
       msg.className = 'status good';
-      msg.textContent = `Done. ${rep.total} games analysed. The drill now favours the lines you face most.`;
+      msg.textContent = `Done. ${rep.total} games analysed. Train now favours the lines you face most.`;
       show(rep);
     } catch (e) {
       msg.className = 'status bad';

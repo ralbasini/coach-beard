@@ -47,6 +47,6 @@ export function mountEditor(root, app) {
     try { store.importAll(await e.target.files[0].text()); location.reload(); }
     catch (err) { msg('Could not read the backup: ' + err.message, 'bad'); }
   };
-  $('wipe').onclick = () => { if (confirm('Erase all drill progress on this device?')) { resetProgress(); msg('Progress reset.', 'good'); } };
+  $('wipe').onclick = () => { if (confirm('Erase all training progress on this device?')) { resetProgress(); msg('Progress reset.', 'good'); } };
   return () => {};
 }

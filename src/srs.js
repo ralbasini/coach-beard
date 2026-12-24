@@ -43,3 +43,8 @@ export function resetProgress() { store.set('srs', {}); }
 
 /** Opponent-move frequencies from your own games: faced[openingId|nodeKey|san] = count */
 export const faced = (oid, key, san) => store.get('faced', {})[oid + '|' + key + '|' + san] || 0;
+
+/** "Weak spots" chosen by Custom training: focus[openingId] = [position keys]. */
+export const getFocus = () => store.get('focus', {});
+export const isFocus = (oid, key) => (getFocus()[oid] || []).includes(key);
+export const focusCount = (oid) => (getFocus()[oid] || []).length;

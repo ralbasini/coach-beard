@@ -2,8 +2,9 @@
 
 An opening trainer for my own repertoire. It runs entirely in the browser (phone or desktop), so hosting costs nothing.
 
-- **Drill**: play your side against the book. The opponent's moves are chosen at random, weighted towards lines that are due and lines you actually face. Spaced repetition per position. Every move has a theory note.
-- **Explore**: walk the repertoire tree, with the plan for each line.
+- **Train**: play your side against the book. The opponent's moves are chosen at random, weighted towards lines that are due and lines you actually face. Spaced repetition per position. Every move has a theory note.
+- **Theory**: walk the repertoire tree, with the plan for each line.
+- **Custom**: syncs your last 3 months of chess.com games and turns the places where you left your book into targeted exercises, plus a list of opponent moves you have no answer for.
 - **My games**: pulls your public chess.com games (the API allows browser requests, no server needed), shows where you leave your book and which opponent moves you have no answer to.
 - **Repertoire**: the whole repertoire is a text file you can edit in the app. Format is documented on the page.
 

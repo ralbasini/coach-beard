@@ -4,9 +4,10 @@ import { store } from './store.js';
 import { mountDrill } from './drill.js';
 import { mountExplore } from './explore.js';
 import { mountGames } from './games.js';
+import { mountCustom } from './custom.js';
 import { mountEditor } from './editor.js';
 
-const views = { drill: mountDrill, explore: mountExplore, games: mountGames, edit: mountEditor };
+const views = { drill: mountDrill, explore: mountExplore, custom: mountCustom, games: mountGames, edit: mountEditor };
 const app = { rep: loadRepertoire(store.get('text')) };
 let cleanup = () => {};
 let current = location.hash.slice(1) in views ? location.hash.slice(1) : 'drill';

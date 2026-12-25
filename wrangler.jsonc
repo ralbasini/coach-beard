@@ -4,7 +4,7 @@
   "compatibility_date": "2026-12-25",
   // The build goes to dist/coach-beard so that file paths match the URL path.
   "assets": { "directory": "./dist" },
-  // Served only under ralbasini.ch, which is behind Cloudflare Access. workers.dev and previews would bypass it.
+  // Served only under ralbasini.ch/coach-beard, which is public (Cloudflare Access bypass on that path).
   "workers_dev": false,
   "preview_urls": false,
   "routes": [

@@ -29,7 +29,7 @@ npm run build
 
 ## Hosting (free)
 
-A Cloudflare Worker serves the build at `ralbasini.ch/coach-beard`, behind the site's Cloudflare Access login. The workflow in `.github/workflows/deploy.yml` builds and deploys on every push to `main`, using the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+A Cloudflare Worker serves the build at `ralbasini.ch/coach-beard`, publicly (the rest of the site is behind a login). The workflow in `.github/workflows/deploy.yml` builds and deploys on every push to `main`, using the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
 
 ## Data and privacy
 

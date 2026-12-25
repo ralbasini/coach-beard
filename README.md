@@ -14,7 +14,7 @@ An opening trainer for my own repertoire. It runs entirely in the browser (phone
 
 ## Engine analysis
 
-Custom and Theory can run **Stockfish 19 (lite, single-threaded WebAssembly)** inside a Web Worker on your own device. It needs no server and no special headers, so it works on GitHub Pages and on phones. Results are cached in `localStorage`. The engine files are copied from the `stockfish` npm package to `public/engine/` by `npm run dev` and `npm run build` (they are not committed).
+Custom and Theory can run **Stockfish 19 (lite, single-threaded WebAssembly)** inside a Web Worker on your own device. It needs no server and no special headers, so it works on static hosting and on phones. Results are cached in `localStorage`. The engine files are copied from the `stockfish` npm package to `public/engine/` by `npm run dev` and `npm run build` (they are not committed).
 
 Stockfish is licensed under the GPL-3.0. If the site is published, its source should be published too, which a public repository does.
 
@@ -29,7 +29,7 @@ npm run build
 
 ## Hosting (free)
 
-GitHub Pages serves `dist/`. The workflow in `.github/workflows/deploy.yml` builds and deploys on every push to `main`. In the repo settings, set **Pages > Source** to **GitHub Actions**. Free GitHub Pages needs a public repository.
+A Cloudflare Worker serves the build at `ralbasini.ch/coach-beard`, behind the site's Cloudflare Access login. The workflow in `.github/workflows/deploy.yml` builds and deploys on every push to `main`, using the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
 
 ## Data and privacy
 
